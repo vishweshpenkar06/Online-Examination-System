@@ -5,6 +5,11 @@
 
 <div class="home-page">
     <section class="home-hero page-width">
+        <span class="bg-shape shape-ring shape-1" aria-hidden="true"></span>
+        <span class="bg-shape shape-plus shape-2" aria-hidden="true"></span>
+        <span class="bg-shape shape-tri shape-3" aria-hidden="true"></span>
+        <span class="bg-shape shape-squiggle shape-4" aria-hidden="true"></span>
+        <span class="bg-shape shape-dots shape-5" aria-hidden="true"></span>
         <div class="hero-copy">
             <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Classes 1–12 · Grade-wise exams</p>
             <h1 class="hero-title">Prove what<br><span>you know.</span></h1>
