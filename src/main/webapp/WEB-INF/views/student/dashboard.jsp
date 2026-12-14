@@ -99,7 +99,7 @@
                                     <a class="btn btn-secondary" href="${ctx}/student/result?resultId=${exam.latestResultId}">View latest result</a>
                                 </c:when>
                                 <c:otherwise>
-                                    <a class="btn btn-primary" href="${ctx}/student/exam/start?examId=${exam.id}">Start exam<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                                    <a class="btn btn-primary" href="${ctx}/student/exam/start?examId=${exam.id}">${inProgressByExam[exam.id] ? 'Resume exam' : 'Start exam'}<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
                                 </c:otherwise>
                             </c:choose>
                         </article>

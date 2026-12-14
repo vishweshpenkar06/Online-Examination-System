@@ -4,6 +4,7 @@ import com.exam.model.Exam;
 import com.exam.model.Question;
 import com.exam.service.AlreadyAttemptedException;
 import com.exam.service.ExamService;
+import com.exam.service.ExamSessionService;
 import com.exam.util.SessionKeys;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -22,6 +23,7 @@ import java.util.Optional;
 public class ExamSubmitController extends HttpServlet {
 
     private final ExamService examService = new ExamService();
+    private final ExamSessionService sessionService = new ExamSessionService();
 
     @Override
     @SuppressWarnings("unchecked")
@@ -31,6 +33,15 @@ public class ExamSubmitController extends HttpServlet {
         List<Question> questions = (List<Question>) session.getAttribute(SessionKeys.EXAM_QUESTIONS);
         Object examIdObj = session.getAttribute(SessionKeys.EXAM_ID);
         Object startedObj = session.getAttribute(SessionKeys.EXAM_STARTED_AT);
+        Object sessionIdObj = session.getAttribute(SessionKeys.EXAM_SESSION_ID);
+        if (sessionIdObj instanceof Integer sessionId && examIdObj instanceof Integer examId) {
+            var started = sessionService.findInProgress(studentId, examId)
+                    .filter(found -> found.session().getId() == sessionId || sessionService.findById(sessionId).isPresent());
+            if (started.isPresent()) {
+                questions = started.get().questions();
+                startedObj = started.get().session().getStartedAt().getTime();
+            }
+        }
 
         if (questions == null || questions.isEmpty()) {
             response.sendRedirect(request.getContextPath() + "/student/dashboard?status=chooseExam");
@@ -71,6 +82,9 @@ public class ExamSubmitController extends HttpServlet {
                 int resultId = examService.submitExam(
                         studentId, exam.get(), questions, selections,
                         new Timestamp(startedAtMillis), usedSeconds);
+                if (sessionIdObj instanceof Integer sessionId) {
+                    sessionService.delete(sessionId);
+                }
                 clearExamSession(session);
                 response.sendRedirect(request.getContextPath() + "/student/result?resultId=" + resultId);
                 return;
@@ -93,5 +107,6 @@ public class ExamSubmitController extends HttpServlet {
         session.removeAttribute(SessionKeys.EXAM_QUESTIONS);
         session.removeAttribute(SessionKeys.EXAM_ID);
         session.removeAttribute(SessionKeys.EXAM_STARTED_AT);
+        session.removeAttribute(SessionKeys.EXAM_SESSION_ID);
     }
 }

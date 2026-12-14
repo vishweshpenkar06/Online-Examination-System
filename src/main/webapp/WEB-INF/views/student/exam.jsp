@@ -15,7 +15,7 @@
             <span class="meta-chip"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>${fn:length(questions)} questions · ${exam.maxMarks} marks</span>
             <c:choose>
                 <c:when test="${not empty exam and exam.durationMinutes != null}">
-                    <span class="meta-chip" data-exam-timer="${exam.durationMinutes * 60}" aria-live="polite"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-exam-timer-label>${exam.durationMinutes}:00 remaining</span></span>
+                    <span class="meta-chip" data-exam-timer="${not empty remainingSeconds and remainingSeconds > 0 ? remainingSeconds : exam.durationMinutes * 60}"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-exam-timer-label>${exam.durationMinutes}:00 remaining</span></span>
                 </c:when>
                 <c:otherwise>
                     <span class="meta-chip"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>No time limit</span>
@@ -38,43 +38,49 @@
         </div>
     </div>
 
-    <form method="post" action="${ctx}/student/exam/submit" data-exam-form>
+    <form method="post" action="${ctx}/student/exam/submit" data-exam-form data-current-index="${currentIndex}" data-exam-session="${examSessionId}">
         <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">
+        <input type="hidden" name="examSessionId" value="${examSessionId}">
+        <input type="hidden" name="currentIndex" value="${currentIndex}" data-current-index-input>
 
         <div class="exam-layout">
             <div class="exam-main">
                 <div class="exam-steps">
                     <c:forEach items="${questions}" var="question" varStatus="loop">
-                        <section class="exam-step question-panel ${loop.first ? 'is-active' : ''}"
-                                 data-question-step data-index="${loop.index}"
+                        <section class="exam-step question-panel ${loop.index == currentIndex ? 'is-active' : ''}"
+                                 data-question-step data-question-id="${question.id}" data-index="${loop.index}"
                                  aria-labelledby="q-${question.id}-title">
                             <div class="exam-step-head">
                                 <span class="question-count">Question ${loop.count} <span>/ ${fn:length(questions)}</span></span>
                                 <span class="question-state" data-question-state>Not answered</span>
+                                <button class="btn btn-ghost btn-sm" type="button" data-exam-flag aria-pressed="${fn:contains(flagged, question.id)}">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg><span>Flag</span>
+                                </button>
+                                <button class="btn btn-ghost btn-sm" type="button" data-exam-clear>Clear</button>
                             </div>
                             <fieldset class="question-fieldset">
                                 <legend class="question-title" id="q-${question.id}-title" tabindex="-1"><c:out value="${question.questionText}"/></legend>
                                 <div class="option-list">
-                                    <label class="option">
-                                        <input type="radio" name="q_${question.id}" value="A" id="q${question.id}A">
+                                    <label class="option ${selections[question.id] == 'A' ? 'is-selected' : ''}">
+                                        <input type="radio" name="q_${question.id}" value="A" id="q${question.id}A" ${selections[question.id] == 'A' ? 'checked' : ''}>
                                         <span class="option-key">A</span>
                                         <span class="option-text"><c:out value="${question.optionA}"/></span>
                                         <span class="option-mark" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
                                     </label>
-                                    <label class="option">
-                                        <input type="radio" name="q_${question.id}" value="B" id="q${question.id}B">
+                                    <label class="option ${selections[question.id] == 'B' ? 'is-selected' : ''}">
+                                        <input type="radio" name="q_${question.id}" value="B" id="q${question.id}B" ${selections[question.id] == 'B' ? 'checked' : ''}>
                                         <span class="option-key">B</span>
                                         <span class="option-text"><c:out value="${question.optionB}"/></span>
                                         <span class="option-mark" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
                                     </label>
-                                    <label class="option">
-                                        <input type="radio" name="q_${question.id}" value="C" id="q${question.id}C">
+                                    <label class="option ${selections[question.id] == 'C' ? 'is-selected' : ''}">
+                                        <input type="radio" name="q_${question.id}" value="C" id="q${question.id}C" ${selections[question.id] == 'C' ? 'checked' : ''}>
                                         <span class="option-key">C</span>
                                         <span class="option-text"><c:out value="${question.optionC}"/></span>
                                         <span class="option-mark" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
                                     </label>
-                                    <label class="option">
-                                        <input type="radio" name="q_${question.id}" value="D" id="q${question.id}D">
+                                    <label class="option ${selections[question.id] == 'D' ? 'is-selected' : ''}">
+                                        <input type="radio" name="q_${question.id}" value="D" id="q${question.id}D" ${selections[question.id] == 'D' ? 'checked' : ''}>
                                         <span class="option-key">D</span>
                                         <span class="option-text"><c:out value="${question.optionD}"/></span>
                                         <span class="option-mark" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
@@ -141,7 +147,7 @@
                     </div>
                     <div class="map-grid">
                         <c:forEach items="${questions}" var="question" varStatus="loop">
-                            <button class="map-chip ${loop.first ? 'is-current' : ''}" type="button"
+                            <button class="map-chip ${loop.index == currentIndex ? 'is-current' : ''}" type="button"
                                     data-exam-nav="${loop.index}" aria-label="Go to question ${loop.count}">${loop.count}</button>
                         </c:forEach>
                     </div>

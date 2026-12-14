@@ -10,6 +10,7 @@ public final class SessionKeys {
     public static final String EXAM_QUESTIONS = "examQuestions";
     public static final String EXAM_ID = "examId";
     public static final String EXAM_STARTED_AT = "examStartedAt";
+    public static final String EXAM_SESSION_ID = "examSessionId";
 
     private SessionKeys() {
     }

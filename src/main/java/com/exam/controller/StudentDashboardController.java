@@ -6,6 +6,7 @@ import com.exam.model.Grade;
 import com.exam.model.Result;
 import com.exam.model.User;
 import com.exam.service.ExamService;
+import com.exam.service.ExamSessionService;
 import com.exam.service.TaxonomyService;
 import com.exam.util.SessionKeys;
 import jakarta.servlet.ServletException;
@@ -24,6 +25,7 @@ public class StudentDashboardController extends HttpServlet {
 
     private final ExamService examService = new ExamService();
     private final TaxonomyService taxonomyService = new TaxonomyService();
+    private final ExamSessionService sessionService = new ExamSessionService();
     private final UserDAO userDAO = new UserDAO();
 
     @Override
@@ -63,6 +65,11 @@ public class StudentDashboardController extends HttpServlet {
                     exam.setLatestPercent(latest.getPercentage());
                 }
             }
+            java.util.Map<Integer, Boolean> inProgressByExam = new java.util.HashMap<>();
+            for (Exam exam : exams) {
+                inProgressByExam.put(exam.getId(), sessionService.hasInProgress(studentId, exam.getId()));
+            }
+            request.setAttribute("inProgressByExam", inProgressByExam);
             request.setAttribute("exams", exams);
             request.setAttribute("subjects", taxonomyService.subjectsForGrade(grade.getId()));
         }

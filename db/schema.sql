@@ -108,6 +108,24 @@ CREATE TABLE exam_questions (
   FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE exam_sessions (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  student_id    INT NOT NULL,
+  exam_id       INT NOT NULL,
+  status        ENUM('IN_PROGRESS','SUBMITTED','EXPIRED') NOT NULL DEFAULT 'IN_PROGRESS',
+  started_at    DATETIME NOT NULL,
+  deadline_at   DATETIME NULL,
+  current_index INT NOT NULL DEFAULT 0,
+  snapshot_text MEDIUMTEXT NOT NULL,
+  answers_text  TEXT NULL,
+  flagged_text  TEXT NULL,
+  created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE,
+  INDEX idx_exam_sessions_student_exam (student_id, exam_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE results (
   id                INT AUTO_INCREMENT PRIMARY KEY,
   student_id        INT NOT NULL,

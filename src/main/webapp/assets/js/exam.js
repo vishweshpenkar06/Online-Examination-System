@@ -28,8 +28,35 @@
     var submitMessage = submitDialog ? submitDialog.querySelector("#exam-submit-message") : null;
     var submitConfirm = submitDialog ? submitDialog.querySelector("[data-exam-dialog-confirm]") : null;
     var submitCancel = submitDialog ? submitDialog.querySelector("[data-exam-dialog-cancel]") : null;
-    var current = 0;
+    var current = Math.max(0, Math.min(steps.length - 1, parseInt(form.getAttribute("data-current-index") || "0", 10) || 0));
     var reviewMode = false;
+    var submitted = false;
+    var saveTimer = null;
+    var unsaved = false;
+    var flagged = new Set();
+    steps.forEach(function (step) {
+        var flagButton = step.querySelector("[data-exam-flag]");
+        if (flagButton && flagButton.getAttribute("aria-pressed") === "true") {
+            flagged.add(Number(step.getAttribute("data-question-id")));
+        }
+    });
+
+    function scheduleSave() {
+        if (!form.getAttribute("data-exam-session")) {
+            return;
+        }
+        unsaved = true;
+        window.clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(function () {
+            var data = new URLSearchParams(new FormData(form));
+            data.set("flaggedIds", Array.from(flagged).join(","));
+            data.set("currentIndex", String(current));
+            var saveUrl = form.getAttribute("action").replace(/\/submit$/, "/save");
+            fetch(saveUrl, { method: "POST", body: data, credentials: "same-origin" })
+                .then(function () { unsaved = false; })
+                .catch(function () {});
+        }, 700);
+    }
 
     function selectedInput(step) {
         return step.querySelector('input[type="radio"]:checked');
@@ -43,6 +70,13 @@
 
     function syncStep(step) {
         var answered = Boolean(selectedInput(step));
+        var questionId = Number(step.getAttribute("data-question-id"));
+        var flagButton = step.querySelector("[data-exam-flag]");
+        step.classList.toggle("is-flagged", flagged.has(questionId));
+        if (flagButton) {
+            flagButton.setAttribute("aria-pressed", String(flagged.has(questionId)));
+            flagButton.classList.toggle("is-flagged", flagged.has(questionId));
+        }
         step.classList.toggle("is-answered", answered);
         var state = step.querySelector("[data-question-state]");
         if (state) {
@@ -202,6 +236,42 @@
         syncStep(step);
         syncProgress();
         syncReview();
+        scheduleSave();
+    });
+
+    form.querySelectorAll("[data-exam-flag]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            var step = button.closest("[data-question-step]");
+            var questionId = Number(step.getAttribute("data-question-id"));
+            if (flagged.has(questionId)) {
+                flagged.delete(questionId);
+            } else {
+                flagged.add(questionId);
+            }
+            syncStep(step);
+            syncReview();
+            scheduleSave();
+        });
+    });
+
+    form.querySelectorAll("[data-exam-clear]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            var step = button.closest("[data-question-step]");
+            step.querySelectorAll('input[type="radio"]').forEach(function (input) {
+                input.checked = false;
+            });
+            syncStep(step);
+            syncProgress();
+            syncReview();
+            scheduleSave();
+        });
+    });
+
+    window.addEventListener("beforeunload", function (event) {
+        if (!submitted && unsaved) {
+            event.preventDefault();
+            event.returnValue = "";
+        }
     });
 
     if (prevButton) {
@@ -251,6 +321,7 @@
 
     if (submitConfirm) {
         submitConfirm.addEventListener("click", function () {
+            submitted = true;
             submitDialog.close();
             form.requestSubmit();
         });
@@ -275,11 +346,21 @@
     if (timer && timerLabel) {
         var secondsLeft = parseInt(timer.getAttribute("data-exam-timer"), 10);
         if (Number.isFinite(secondsLeft) && secondsLeft > 0) {
+            var announcedFive = secondsLeft <= 300;
+            var announcedOne = secondsLeft <= 60;
             var updateTimer = function () {
                 var minutes = Math.floor(secondsLeft / 60);
                 var seconds = secondsLeft % 60;
                 timerLabel.textContent = minutes + ":" + String(seconds).padStart(2, "0") + " remaining";
                 timer.classList.toggle("is-low", secondsLeft <= 60);
+                if (!announcedFive && secondsLeft <= 300) {
+                    announcedFive = true;
+                    timer.setAttribute("aria-label", "Five minutes remaining");
+                }
+                if (!announcedOne && secondsLeft <= 60) {
+                    announcedOne = true;
+                    timer.setAttribute("aria-label", "One minute remaining");
+                }
                 if (secondsLeft <= 0) {
                     window.clearInterval(timerId);
                     openSubmitDialog();
@@ -291,5 +372,6 @@
         }
     }
 
-    showStep(0, false);
+    steps.forEach(syncStep);
+    showStep(current, false);
 })();

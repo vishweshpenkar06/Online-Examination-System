@@ -3145,6 +3145,36 @@ body {
     border-top: 4px solid var(--color-cobalt);
 }
 
+.exam-step.is-flagged {
+    border-color: var(--color-amber);
+}
+
+[data-exam-flag].is-flagged {
+    background: var(--color-amber-soft);
+    color: var(--color-amber);
+}
+
+@media (max-width: 991.98px) {
+    .exam-sidebar {
+        display: block !important;
+    }
+
+    .exam-map {
+        position: static;
+    }
+
+    .map-grid {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+    }
+
+    .map-chip {
+        min-width: 2.5rem;
+        flex: 0 0 2.5rem;
+    }
+}
+
 .score-ring {
     display: flex;
     align-items: center;
