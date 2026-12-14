@@ -31,6 +31,22 @@ public class QuestionService {
         }
     }
 
+    public List<Question> findPublished(Integer gradeId, Integer subjectId) {
+        try {
+            return questionDAO.findPublished(gradeId, subjectId);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load published questions", e);
+        }
+    }
+
+    public List<Question> findForExam(int examId) {
+        try {
+            return questionDAO.findForExam(examId);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load exam questions", e);
+        }
+    }
+
     public Optional<Question> findById(int id) {
         try {
             return questionDAO.findById(id);
@@ -85,6 +101,27 @@ public class QuestionService {
         question.setOptionC(ValidationUtil.trim(question.getOptionC()));
         question.setOptionD(ValidationUtil.trim(question.getOptionD()));
         question.setCorrectOption(ValidationUtil.trim(question.getCorrectOption()).toUpperCase(Locale.ROOT));
+        question.setDifficulty(ValidationUtil.trim(question.getDifficulty()).toUpperCase(Locale.ROOT));
+        if (question.getDifficulty().isEmpty()) {
+            question.setDifficulty("MEDIUM");
+        }
+        if (question.getMarks() <= 0) {
+            question.setMarks(1);
+        }
+        question.setExplanation(ValidationUtil.trim(question.getExplanation()));
+        question.setStatus(ValidationUtil.trim(question.getStatus()).toUpperCase(Locale.ROOT));
+        if (question.getStatus().isEmpty()) {
+            question.setStatus("PUBLISHED");
+        }
+        if (question.getGradeId() != null && question.getGradeId() <= 0) {
+            question.setGradeId(null);
+        }
+        if (question.getSubjectId() != null && question.getSubjectId() <= 0) {
+            question.setSubjectId(null);
+        }
+        if (question.getTopicId() != null && question.getTopicId() <= 0) {
+            question.setTopicId(null);
+        }
     }
 
     private void validate(Question question) {
@@ -94,9 +131,41 @@ public class QuestionService {
                 question.getOptionB(),
                 question.getOptionC(),
                 question.getOptionD(),
-                question.getCorrectOption());
+                question.getCorrectOption(),
+                question.getGradeId(),
+                question.getSubjectId(),
+                question.getTopicId(),
+                question.getDifficulty(),
+                question.getMarks(),
+                question.getExplanation(),
+                question.getStatus());
+        validateTaxonomy(question, errors);
         if (!errors.isEmpty()) {
             throw new ValidationException(errors);
+        }
+    }
+
+    private void validateTaxonomy(Question question, Map<String, String> errors) {
+        TaxonomyService taxonomyService = new TaxonomyService();
+        if (question.getGradeId() != null && taxonomyService.gradeById(question.getGradeId()).isEmpty()) {
+            errors.put("gradeId", "Choose a valid grade.");
+        }
+        if (question.getSubjectId() != null && question.getSubjectId() > 0
+                && taxonomyService.subjects(false).stream().noneMatch(subject -> subject.getId() == question.getSubjectId())) {
+            errors.put("subjectId", "Choose a valid subject.");
+        }
+        if (question.getGradeId() != null && question.getSubjectId() != null
+                && !taxonomyService.gradeSubjectExists(question.getGradeId(), question.getSubjectId())) {
+            errors.put("subjectId", "This subject is not assigned to the selected grade.");
+        }
+        if (question.getTopicId() != null && question.getTopicId() > 0) {
+            boolean topicMatches = taxonomyService.topics(
+                    question.getGradeId() == null ? 0 : question.getGradeId(),
+                    question.getSubjectId() == null ? 0 : question.getSubjectId())
+                    .stream().anyMatch(topic -> topic.getId() == question.getTopicId());
+            if (!topicMatches) {
+                errors.put("topicId", "Choose a topic for this grade and subject.");
+            }
         }
     }
 }

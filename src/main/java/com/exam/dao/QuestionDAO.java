@@ -14,9 +14,17 @@ import java.util.Optional;
 
 public class QuestionDAO {
 
+    private static final String SELECT_COLUMNS =
+            "SELECT q.id, q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option, "
+            + "q.grade_id, q.subject_id, q.topic_id, q.difficulty, q.marks, q.explanation, q.status, "
+            + "g.label AS grade_label, s.name AS subject_name, t.name AS topic_name "
+            + "FROM questions q "
+            + "LEFT JOIN grades g ON g.id = q.grade_id "
+            + "LEFT JOIN subjects s ON s.id = q.subject_id "
+            + "LEFT JOIN topics t ON t.id = q.topic_id ";
+
     public List<Question> findAll() throws SQLException {
-        String sql = "SELECT id, question_text, option_a, option_b, option_c, option_d, correct_option "
-                + "FROM questions ORDER BY id";
+        String sql = SELECT_COLUMNS + "ORDER BY q.id";
         List<Question> questions = new ArrayList<>();
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
@@ -28,9 +36,54 @@ public class QuestionDAO {
         return questions;
     }
 
+    public List<Question> findPublished(Integer gradeId, Integer subjectId) throws SQLException {
+        StringBuilder sql = new StringBuilder(SELECT_COLUMNS)
+                .append("WHERE q.status = 'PUBLISHED' ");
+        if (gradeId != null && gradeId > 0) {
+            sql.append("AND q.grade_id = ? ");
+        }
+        if (subjectId != null && subjectId > 0) {
+            sql.append("AND q.subject_id = ? ");
+        }
+        sql.append("ORDER BY q.id");
+        List<Question> questions = new ArrayList<>();
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            int index = 1;
+            if (gradeId != null && gradeId > 0) {
+                statement.setInt(index++, gradeId);
+            }
+            if (subjectId != null && subjectId > 0) {
+                statement.setInt(index, subjectId);
+            }
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    questions.add(map(resultSet));
+                }
+            }
+        }
+        return questions;
+    }
+
+    public List<Question> findForExam(int examId) throws SQLException {
+        String sql = SELECT_COLUMNS
+                + "JOIN exam_questions eq ON eq.question_id = q.id "
+                + "WHERE eq.exam_id = ? AND q.status = 'PUBLISHED' ORDER BY eq.position_no";
+        List<Question> questions = new ArrayList<>();
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, examId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    questions.add(map(resultSet));
+                }
+            }
+        }
+        return questions;
+    }
+
     public Optional<Question> findById(int id) throws SQLException {
-        String sql = "SELECT id, question_text, option_a, option_b, option_c, option_d, correct_option "
-                + "FROM questions WHERE id = ?";
+        String sql = SELECT_COLUMNS + "WHERE q.id = ?";
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
@@ -45,7 +98,8 @@ public class QuestionDAO {
 
     public int insert(Question question) throws SQLException {
         String sql = "INSERT INTO questions "
-                + "(question_text, option_a, option_b, option_c, option_d, correct_option) VALUES (?, ?, ?, ?, ?, ?)";
+                + "(question_text, option_a, option_b, option_c, option_d, correct_option, grade_id, subject_id, topic_id, difficulty, marks, explanation, status) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             bind(statement, question);
@@ -63,11 +117,12 @@ public class QuestionDAO {
 
     public boolean update(Question question) throws SQLException {
         String sql = "UPDATE questions SET question_text = ?, option_a = ?, option_b = ?, "
-                + "option_c = ?, option_d = ?, correct_option = ? WHERE id = ?";
+                + "option_c = ?, option_d = ?, correct_option = ?, grade_id = ?, subject_id = ?, topic_id = ?, "
+                + "difficulty = ?, marks = ?, explanation = ?, status = ? WHERE id = ?";
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             bind(statement, question);
-            statement.setInt(7, question.getId());
+            statement.setInt(14, question.getId());
             return statement.executeUpdate() == 1;
         }
     }
@@ -91,6 +146,30 @@ public class QuestionDAO {
         }
     }
 
+    public int countPublished(Integer gradeId, Integer subjectId) throws SQLException {
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM questions WHERE status = 'PUBLISHED' ");
+        if (gradeId != null && gradeId > 0) {
+            sql.append("AND grade_id = ? ");
+        }
+        if (subjectId != null && subjectId > 0) {
+            sql.append("AND subject_id = ? ");
+        }
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            int index = 1;
+            if (gradeId != null && gradeId > 0) {
+                statement.setInt(index++, gradeId);
+            }
+            if (subjectId != null && subjectId > 0) {
+                statement.setInt(index, subjectId);
+            }
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getInt(1);
+            }
+        }
+    }
+
     private void bind(PreparedStatement statement, Question question) throws SQLException {
         statement.setString(1, question.getQuestionText());
         statement.setString(2, question.getOptionA());
@@ -98,6 +177,21 @@ public class QuestionDAO {
         statement.setString(4, question.getOptionC());
         statement.setString(5, question.getOptionD());
         statement.setString(6, question.getCorrectOption());
+        setNullableInt(statement, 7, question.getGradeId());
+        setNullableInt(statement, 8, question.getSubjectId());
+        setNullableInt(statement, 9, question.getTopicId());
+        statement.setString(10, question.getDifficulty() == null || question.getDifficulty().isBlank() ? "MEDIUM" : question.getDifficulty());
+        statement.setInt(11, question.getMarks() <= 0 ? 1 : question.getMarks());
+        statement.setString(12, question.getExplanation());
+        statement.setString(13, question.getStatus() == null || question.getStatus().isBlank() ? "PUBLISHED" : question.getStatus());
+    }
+
+    private void setNullableInt(PreparedStatement statement, int index, Integer value) throws SQLException {
+        if (value == null || value <= 0) {
+            statement.setObject(index, null);
+        } else {
+            statement.setInt(index, value);
+        }
     }
 
     private Question map(ResultSet resultSet) throws SQLException {
@@ -109,6 +203,19 @@ public class QuestionDAO {
         question.setOptionC(resultSet.getString("option_c"));
         question.setOptionD(resultSet.getString("option_d"));
         question.setCorrectOption(resultSet.getString("correct_option"));
+        int gradeId = resultSet.getInt("grade_id");
+        question.setGradeId(resultSet.wasNull() ? null : gradeId);
+        int subjectId = resultSet.getInt("subject_id");
+        question.setSubjectId(resultSet.wasNull() ? null : subjectId);
+        int topicId = resultSet.getInt("topic_id");
+        question.setTopicId(resultSet.wasNull() ? null : topicId);
+        question.setDifficulty(resultSet.getString("difficulty"));
+        question.setMarks(resultSet.getInt("marks"));
+        question.setExplanation(resultSet.getString("explanation"));
+        question.setStatus(resultSet.getString("status"));
+        question.setGradeLabel(resultSet.getString("grade_label"));
+        question.setSubjectName(resultSet.getString("subject_name"));
+        question.setTopicName(resultSet.getString("topic_name"));
         return question;
     }
 }

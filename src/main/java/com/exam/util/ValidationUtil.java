@@ -23,6 +23,10 @@ public final class ValidationUtil {
     }
 
     public static Map<String, String> validateRegistration(String name, String email, String password, String confirmPassword) {
+        return validateRegistration(name, email, password, confirmPassword, null);
+    }
+
+    public static Map<String, String> validateRegistration(String name, String email, String password, String confirmPassword, Integer gradeId) {
         Map<String, String> errors = new LinkedHashMap<>();
         String cleanName = trim(name);
         String cleanEmail = normalizeEmail(email);
@@ -53,11 +57,23 @@ public final class ValidationUtil {
             errors.put("confirmPassword", "Passwords do not match.");
         }
 
+        if (gradeId != null && gradeId <= 0) {
+            errors.put("gradeId", "Choose your class.");
+        }
+
         return errors;
     }
 
     public static Map<String, String> validateQuestion(String questionText, String optionA, String optionB,
                                                        String optionC, String optionD, String correctOption) {
+        return validateQuestion(questionText, optionA, optionB, optionC, optionD, correctOption,
+                null, null, null, "MEDIUM", 1, null, "PUBLISHED");
+    }
+
+    public static Map<String, String> validateQuestion(String questionText, String optionA, String optionB,
+                                                       String optionC, String optionD, String correctOption,
+                                                       Integer gradeId, Integer subjectId, Integer topicId,
+                                                       String difficulty, int marks, String explanation, String status) {
         Map<String, String> errors = new LinkedHashMap<>();
         String text = trim(questionText);
 
@@ -75,6 +91,30 @@ public final class ValidationUtil {
         String correct = trim(correctOption).toUpperCase(Locale.ROOT);
         if (!correct.matches("[ABCD]")) {
             errors.put("correctOption", "Choose the correct option.");
+        }
+
+        if (gradeId != null && gradeId <= 0) {
+            errors.put("gradeId", "Choose a valid grade.");
+        }
+        if (subjectId != null && subjectId <= 0) {
+            errors.put("subjectId", "Choose a valid subject.");
+        }
+        if (topicId != null && topicId <= 0) {
+            errors.put("topicId", "Choose a valid topic.");
+        }
+        String cleanDifficulty = trim(difficulty).toUpperCase(Locale.ROOT);
+        if (!cleanDifficulty.isEmpty() && !cleanDifficulty.matches("EASY|MEDIUM|HARD")) {
+            errors.put("difficulty", "Choose a valid difficulty.");
+        }
+        if (marks <= 0 || marks > 100) {
+            errors.put("marks", "Marks must be between 1 and 100.");
+        }
+        if (explanation != null && explanation.length() > 5000) {
+            errors.put("explanation", "Explanation must be 5000 characters or fewer.");
+        }
+        String cleanStatus = trim(status).toUpperCase(Locale.ROOT);
+        if (!cleanStatus.isEmpty() && !cleanStatus.matches("DRAFT|PUBLISHED|ARCHIVED")) {
+            errors.put("status", "Choose a valid status.");
         }
 
         return errors;

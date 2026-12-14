@@ -45,6 +45,7 @@ public class LoginController extends HttpServlet {
             session.setAttribute(SessionKeys.USER_ID, user.get().getId());
             session.setAttribute(SessionKeys.USER_NAME, user.get().getName());
             session.setAttribute(SessionKeys.USER_ROLE, user.get().getRole());
+            session.setAttribute(SessionKeys.GRADE_ID, user.get().getGradeId());
             redirectToDashboard(request, response, user.get().getRole());
             return;
         }

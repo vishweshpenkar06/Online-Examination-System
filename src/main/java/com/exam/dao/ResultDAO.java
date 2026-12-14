@@ -9,11 +9,21 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 public class ResultDAO {
+
+    private static final String RESULT_COLUMNS =
+            "SELECT r.id, r.student_id, r.exam_id, r.attempt_no, r.score, r.total, r.max_marks, "
+            + "r.started_at, r.submitted_at, r.time_used_seconds, r.passed, e.title AS exam_title, "
+            + "s.name AS subject_name, g.label AS grade_label "
+            + "FROM results r "
+            + "LEFT JOIN exams e ON e.id = r.exam_id "
+            + "LEFT JOIN subjects s ON s.id = e.subject_id "
+            + "LEFT JOIN grades g ON g.id = e.grade_id ";
 
     public boolean existsByStudentId(int studentId) throws SQLException {
         String sql = "SELECT 1 FROM results WHERE student_id = ? LIMIT 1";
@@ -26,30 +36,127 @@ public class ResultDAO {
         }
     }
 
+    public boolean existsByStudentAndExam(int studentId, int examId) throws SQLException {
+        String sql = "SELECT 1 FROM results WHERE student_id = ? AND exam_id = ? LIMIT 1";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, studentId);
+            statement.setInt(2, examId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
+            }
+        }
+    }
+
+    public int countAttempts(int studentId, int examId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM results WHERE student_id = ? AND exam_id = ?";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, studentId);
+            statement.setInt(2, examId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getInt(1);
+            }
+        }
+    }
+
     public Optional<Result> findByStudentId(int studentId) throws SQLException {
-        String sql = "SELECT id, student_id, score, total, submitted_at FROM results WHERE student_id = ?";
+        String sql = RESULT_COLUMNS + "WHERE r.student_id = ? ORDER BY r.submitted_at DESC, r.id DESC LIMIT 1";
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, studentId);
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
-                    Result result = new Result();
-                    result.setId(resultSet.getInt("id"));
-                    result.setStudentId(resultSet.getInt("student_id"));
-                    result.setScore(resultSet.getInt("score"));
-                    result.setTotal(resultSet.getInt("total"));
-                    result.setSubmittedAt(resultSet.getTimestamp("submitted_at"));
-                    return Optional.of(result);
+                    return Optional.of(mapResult(resultSet));
                 }
             }
         }
         return Optional.empty();
     }
 
+    public Optional<Result> findLatestByStudentAndExam(int studentId, int examId) throws SQLException {
+        String sql = RESULT_COLUMNS + "WHERE r.student_id = ? AND r.exam_id = ? ORDER BY r.attempt_no DESC, r.id DESC LIMIT 1";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, studentId);
+            statement.setInt(2, examId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return Optional.of(mapResult(resultSet));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    public Optional<Result> findById(int id) throws SQLException {
+        String sql = RESULT_COLUMNS + "WHERE r.id = ?";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return Optional.of(mapResult(resultSet));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    public List<Result> findByStudentIdList(int studentId) throws SQLException {
+        String sql = RESULT_COLUMNS + "WHERE r.student_id = ? ORDER BY r.submitted_at DESC, r.id DESC";
+        List<Result> results = new ArrayList<>();
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, studentId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    results.add(mapResult(resultSet));
+                }
+            }
+        }
+        return results;
+    }
+
+    public List<Result> findAll(Integer gradeId, Integer subjectId, Integer examId) throws SQLException {
+        StringBuilder sql = new StringBuilder(RESULT_COLUMNS).append("WHERE 1 = 1 ");
+        if (gradeId != null && gradeId > 0) {
+            sql.append("AND e.grade_id = ? ");
+        }
+        if (subjectId != null && subjectId > 0) {
+            sql.append("AND e.subject_id = ? ");
+        }
+        if (examId != null && examId > 0) {
+            sql.append("AND r.exam_id = ? ");
+        }
+        sql.append("ORDER BY r.submitted_at DESC, r.id DESC");
+        List<Result> results = new ArrayList<>();
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            int index = 1;
+            if (gradeId != null && gradeId > 0) {
+                statement.setInt(index++, gradeId);
+            }
+            if (subjectId != null && subjectId > 0) {
+                statement.setInt(index++, subjectId);
+            }
+            if (examId != null && examId > 0) {
+                statement.setInt(index, examId);
+            }
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    results.add(mapResult(resultSet));
+                }
+            }
+        }
+        return results;
+    }
+
     public List<ResultAnswer> findAnswers(int resultId) throws SQLException {
-        String sql = "SELECT id, result_id, question_no, question_text, option_a, option_b, option_c, "
-                + "option_d, correct_option, selected_option FROM result_answers "
-                + "WHERE result_id = ? ORDER BY question_no";
+        String sql = "SELECT id, result_id, question_id, question_no, question_text, option_a, option_b, option_c, "
+                + "option_d, correct_option, selected_option, subject_name, topic_name, explanation, question_marks, marks_awarded "
+                + "FROM result_answers WHERE result_id = ? ORDER BY question_no";
         List<ResultAnswer> answers = new ArrayList<>();
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -64,19 +171,38 @@ public class ResultDAO {
     }
 
     public int save(Result result, List<ResultAnswer> answers) throws SQLException {
-        String resultSql = "INSERT INTO results (student_id, score, total) VALUES (?, ?, ?)";
+        String resultSql = "INSERT INTO results (student_id, exam_id, attempt_no, score, total, max_marks, started_at, time_used_seconds, passed) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         String answerSql = "INSERT INTO result_answers "
-                + "(result_id, question_no, question_text, option_a, option_b, option_c, option_d, "
-                + "correct_option, selected_option) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                + "(result_id, question_id, question_no, question_text, option_a, option_b, option_c, option_d, "
+                + "correct_option, selected_option, subject_name, topic_name, explanation, question_marks, marks_awarded) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection connection = DBConnection.getConnection()) {
             try {
                 connection.setAutoCommit(false);
+                if (result.getExamId() == null && existsByStudentId(connection, result.getStudentId())) {
+                    throw new SQLException("Student already has a legacy result", "23000", 1062);
+                }
                 int resultId;
                 try (PreparedStatement statement = connection.prepareStatement(resultSql, Statement.RETURN_GENERATED_KEYS)) {
                     statement.setInt(1, result.getStudentId());
-                    statement.setInt(2, result.getScore());
-                    statement.setInt(3, result.getTotal());
+                    if (result.getExamId() == null) {
+                        statement.setObject(2, null);
+                    } else {
+                        statement.setInt(2, result.getExamId());
+                    }
+                    statement.setInt(3, result.getAttemptNo() <= 0 ? 1 : result.getAttemptNo());
+                    statement.setDouble(4, result.getScore());
+                    statement.setInt(5, result.getTotal());
+                    statement.setDouble(6, result.getMaxMarks());
+                    setTimestamp(statement, 7, result.getStartedAt());
+                    statement.setInt(8, result.getTimeUsedSeconds());
+                    if (result.getPassed() == null) {
+                        statement.setObject(9, null);
+                    } else {
+                        statement.setBoolean(9, result.getPassed());
+                    }
                     statement.executeUpdate();
                     try (ResultSet keys = statement.getGeneratedKeys()) {
                         if (!keys.next()) {
@@ -90,14 +216,24 @@ public class ResultDAO {
                     for (ResultAnswer answer : answers) {
                         answer.setResultId(resultId);
                         statement.setInt(1, resultId);
-                        statement.setInt(2, answer.getQuestionNo());
-                        statement.setString(3, answer.getQuestionText());
-                        statement.setString(4, answer.getOptionA());
-                        statement.setString(5, answer.getOptionB());
-                        statement.setString(6, answer.getOptionC());
-                        statement.setString(7, answer.getOptionD());
-                        statement.setString(8, answer.getCorrectOption());
-                        statement.setString(9, answer.getSelectedOption());
+                        if (answer.getQuestionId() == null) {
+                            statement.setObject(2, null);
+                        } else {
+                            statement.setInt(2, answer.getQuestionId());
+                        }
+                        statement.setInt(3, answer.getQuestionNo());
+                        statement.setString(4, answer.getQuestionText());
+                        statement.setString(5, answer.getOptionA());
+                        statement.setString(6, answer.getOptionB());
+                        statement.setString(7, answer.getOptionC());
+                        statement.setString(8, answer.getOptionD());
+                        statement.setString(9, answer.getCorrectOption());
+                        statement.setString(10, answer.getSelectedOption());
+                        statement.setString(11, answer.getSubjectName());
+                        statement.setString(12, answer.getTopicName());
+                        statement.setString(13, answer.getExplanation());
+                        statement.setDouble(14, answer.getQuestionMarks());
+                        statement.setDouble(15, answer.getMarksAwarded());
                         statement.addBatch();
                     }
                     statement.executeBatch();
@@ -117,10 +253,51 @@ public class ResultDAO {
         }
     }
 
+    private boolean existsByStudentId(Connection connection, int studentId) throws SQLException {
+        String sql = "SELECT 1 FROM results WHERE student_id = ? LIMIT 1";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, studentId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
+            }
+        }
+    }
+
+    private void setTimestamp(PreparedStatement statement, int index, Timestamp value) throws SQLException {
+        if (value == null) {
+            statement.setObject(index, null);
+        } else {
+            statement.setTimestamp(index, value);
+        }
+    }
+
+    private Result mapResult(ResultSet resultSet) throws SQLException {
+        Result result = new Result();
+        result.setId(resultSet.getInt("id"));
+        result.setStudentId(resultSet.getInt("student_id"));
+        int examId = resultSet.getInt("exam_id");
+        result.setExamId(resultSet.wasNull() ? null : examId);
+        result.setAttemptNo(resultSet.getInt("attempt_no"));
+        result.setScore(resultSet.getDouble("score"));
+        result.setTotal(resultSet.getInt("total"));
+        result.setMaxMarks(resultSet.getDouble("max_marks"));
+        result.setStartedAt(resultSet.getTimestamp("started_at"));
+        result.setSubmittedAt(resultSet.getTimestamp("submitted_at"));
+        result.setTimeUsedSeconds(resultSet.getInt("time_used_seconds"));
+        boolean passed = resultSet.getBoolean("passed");
+        result.setPassed(resultSet.wasNull() ? null : passed);
+        result.setExamTitle(resultSet.getString("exam_title"));
+        result.setSubjectName(resultSet.getString("subject_name"));
+        result.setGradeLabel(resultSet.getString("grade_label"));
+        return result;
+    }
+
     private ResultAnswer mapAnswer(ResultSet resultSet) throws SQLException {
         ResultAnswer answer = new ResultAnswer();
         answer.setId(resultSet.getInt("id"));
         answer.setResultId(resultSet.getInt("result_id"));
+        int questionId = resultSet.getInt("question_id");
+        answer.setQuestionId(resultSet.wasNull() ? null : questionId);
         answer.setQuestionNo(resultSet.getInt("question_no"));
         answer.setQuestionText(resultSet.getString("question_text"));
         answer.setOptionA(resultSet.getString("option_a"));
@@ -129,6 +306,11 @@ public class ResultDAO {
         answer.setOptionD(resultSet.getString("option_d"));
         answer.setCorrectOption(resultSet.getString("correct_option"));
         answer.setSelectedOption(resultSet.getString("selected_option"));
+        answer.setSubjectName(resultSet.getString("subject_name"));
+        answer.setTopicName(resultSet.getString("topic_name"));
+        answer.setExplanation(resultSet.getString("explanation"));
+        answer.setQuestionMarks(resultSet.getDouble("question_marks"));
+        answer.setMarksAwarded(resultSet.getDouble("marks_awarded"));
         return answer;
     }
 }

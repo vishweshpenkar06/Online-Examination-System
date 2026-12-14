@@ -12,6 +12,12 @@ public class ResultAnswer {
     private String optionD;
     private String correctOption;
     private String selectedOption;
+    private Integer questionId;
+    private String subjectName;
+    private String topicName;
+    private String explanation;
+    private double questionMarks = 1;
+    private double marksAwarded;
 
     public int getId() {
         return id;
@@ -91,6 +97,54 @@ public class ResultAnswer {
 
     public void setSelectedOption(String selectedOption) {
         this.selectedOption = selectedOption;
+    }
+
+    public Integer getQuestionId() {
+        return questionId;
+    }
+
+    public void setQuestionId(Integer questionId) {
+        this.questionId = questionId;
+    }
+
+    public String getSubjectName() {
+        return subjectName;
+    }
+
+    public void setSubjectName(String subjectName) {
+        this.subjectName = subjectName;
+    }
+
+    public String getTopicName() {
+        return topicName;
+    }
+
+    public void setTopicName(String topicName) {
+        this.topicName = topicName;
+    }
+
+    public String getExplanation() {
+        return explanation;
+    }
+
+    public void setExplanation(String explanation) {
+        this.explanation = explanation;
+    }
+
+    public double getQuestionMarks() {
+        return questionMarks;
+    }
+
+    public void setQuestionMarks(double questionMarks) {
+        this.questionMarks = questionMarks;
+    }
+
+    public double getMarksAwarded() {
+        return marksAwarded;
+    }
+
+    public void setMarksAwarded(double marksAwarded) {
+        this.marksAwarded = marksAwarded;
     }
 
     public boolean isCorrect() {

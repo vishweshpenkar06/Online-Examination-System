@@ -1,14 +1,18 @@
 package com.exam.service;
 
+import com.exam.dao.ExamDAO;
 import com.exam.dao.QuestionDAO;
 import com.exam.dao.ResultDAO;
+import com.exam.model.Exam;
 import com.exam.model.Question;
 import com.exam.model.Result;
 import com.exam.model.ResultAnswer;
 import com.exam.util.DataAccessException;
 
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -18,14 +22,20 @@ public class ExamService {
 
     private final QuestionDAO questionDAO;
     private final ResultDAO resultDAO;
+    private final ExamDAO examDAO;
 
     public ExamService() {
-        this(new QuestionDAO(), new ResultDAO());
+        this(new QuestionDAO(), new ResultDAO(), new ExamDAO());
     }
 
     public ExamService(QuestionDAO questionDAO, ResultDAO resultDAO) {
+        this(questionDAO, resultDAO, new ExamDAO());
+    }
+
+    public ExamService(QuestionDAO questionDAO, ResultDAO resultDAO, ExamDAO examDAO) {
         this.questionDAO = questionDAO;
         this.resultDAO = resultDAO;
+        this.examDAO = examDAO;
     }
 
     public List<Question> getQuestions() {
@@ -60,6 +70,82 @@ public class ExamService {
         }
     }
 
+    public List<Exam> publishedExamsForGrade(int gradeId) {
+        try {
+            return examDAO.findPublishedByGrade(gradeId);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load exams", e);
+        }
+    }
+
+    public Optional<Exam> findExam(int examId) {
+        try {
+            return examDAO.findById(examId);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load exam", e);
+        }
+    }
+
+    public List<Question> questionsForExam(Exam exam) {
+        try {
+            List<Question> questions = new ArrayList<>(questionDAO.findForExam(exam.getId()));
+            if (exam.isShuffleQuestions()) {
+                Collections.shuffle(questions);
+            }
+            return questions;
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load exam questions", e);
+        }
+    }
+
+    public int attemptsUsed(int studentId, int examId) {
+        try {
+            return resultDAO.countAttempts(studentId, examId);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not count attempts", e);
+        }
+    }
+
+    public boolean hasAttempted(int studentId, int examId) {
+        try {
+            return resultDAO.existsByStudentAndExam(studentId, examId);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not check exam attempt", e);
+        }
+    }
+
+    public Optional<Result> findLatestResult(int studentId, int examId) {
+        try {
+            return resultDAO.findLatestByStudentAndExam(studentId, examId);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load result", e);
+        }
+    }
+
+    public Optional<Result> findResultById(int resultId) {
+        try {
+            return resultDAO.findById(resultId);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load result", e);
+        }
+    }
+
+    public List<Result> findStudentResults(int studentId) {
+        try {
+            return resultDAO.findByStudentIdList(studentId);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load student results", e);
+        }
+    }
+
+    public List<Result> findAllResults(Integer gradeId, Integer subjectId, Integer examId) {
+        try {
+            return resultDAO.findAll(gradeId, subjectId, examId);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load results", e);
+        }
+    }
+
     public List<ResultAnswer> findAnswers(int resultId) {
         try {
             return resultDAO.findAnswers(resultId);
@@ -84,6 +170,40 @@ public class ExamService {
         }
     }
 
+    public int submitExam(int studentId, Exam exam, List<Question> questions,
+                          Map<Integer, String> selections, Timestamp startedAt, int timeUsedSeconds) {
+        int attemptsUsed = attemptsUsed(studentId, exam.getId());
+        if (attemptsUsed >= exam.getMaxAttempts()) {
+            throw new AlreadyAttemptedException();
+        }
+
+        List<ResultAnswer> answers = buildAnswers(questions, selections, exam.getNegativeMarking());
+        double maxMarks = questions.stream().mapToDouble(q -> Math.max(1, q.getMarks())).sum();
+        double rawScore = answers.stream().mapToDouble(ResultAnswer::getMarksAwarded).sum();
+        double score = Math.max(0, rawScore);
+
+        Result result = new Result();
+        result.setStudentId(studentId);
+        result.setExamId(exam.getId());
+        result.setAttemptNo(attemptsUsed + 1);
+        result.setScore(score);
+        result.setTotal(questions.size());
+        result.setMaxMarks(maxMarks);
+        result.setStartedAt(startedAt);
+        result.setTimeUsedSeconds(Math.max(0, timeUsedSeconds));
+        double percentage = maxMarks == 0 ? 0 : score * 100d / maxMarks;
+        result.setPassed(percentage >= exam.getPassPercent());
+
+        try {
+            return resultDAO.save(result, answers);
+        } catch (SQLException e) {
+            if (e.getErrorCode() == 1062 || "23000".equals(e.getSQLState())) {
+                throw new AlreadyAttemptedException();
+            }
+            throw new DataAccessException("Could not save exam attempt", e);
+        }
+    }
+
     public static int score(List<Question> questions, Map<Integer, String> selections) {
         int score = 0;
         for (Question question : questions) {
@@ -95,19 +215,43 @@ public class ExamService {
         return score;
     }
 
+    public static double scoreMarks(List<Question> questions, Map<Integer, String> selections, double negativeMarking) {
+        return buildAnswers(questions, selections, negativeMarking).stream()
+                .mapToDouble(ResultAnswer::getMarksAwarded)
+                .sum();
+    }
+
     static List<ResultAnswer> buildAnswers(List<Question> questions, Map<Integer, String> selections) {
+        return buildAnswers(questions, selections, 0);
+    }
+
+    static List<ResultAnswer> buildAnswers(List<Question> questions, Map<Integer, String> selections, double negativeMarking) {
         List<ResultAnswer> answers = new ArrayList<>();
         for (int i = 0; i < questions.size(); i++) {
             Question question = questions.get(i);
             ResultAnswer answer = new ResultAnswer();
             answer.setQuestionNo(i + 1);
+            answer.setQuestionId(question.getId());
             answer.setQuestionText(question.getQuestionText());
             answer.setOptionA(question.getOptionA());
             answer.setOptionB(question.getOptionB());
             answer.setOptionC(question.getOptionC());
             answer.setOptionD(question.getOptionD());
             answer.setCorrectOption(question.getCorrectOption());
-            answer.setSelectedOption(normalizeOption(selections == null ? null : selections.get(question.getId())));
+            String selected = normalizeOption(selections == null ? null : selections.get(question.getId()));
+            answer.setSelectedOption(selected);
+            answer.setSubjectName(question.getSubjectName());
+            answer.setTopicName(question.getTopicName());
+            answer.setExplanation(question.getExplanation());
+            double marks = Math.max(1, question.getMarks());
+            answer.setQuestionMarks(marks);
+            if (selected == null) {
+                answer.setMarksAwarded(0);
+            } else if (selected.equals(question.getCorrectOption())) {
+                answer.setMarksAwarded(marks);
+            } else {
+                answer.setMarksAwarded(-Math.max(0, negativeMarking));
+            }
             answers.add(answer);
         }
         return answers;

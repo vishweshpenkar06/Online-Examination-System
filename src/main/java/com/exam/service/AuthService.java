@@ -43,7 +43,11 @@ public class AuthService {
     }
 
     public int register(String name, String email, String password, String confirmPassword) {
-        Map<String, String> errors = ValidationUtil.validateRegistration(name, email, password, confirmPassword);
+        return register(name, email, password, confirmPassword, null);
+    }
+
+    public int register(String name, String email, String password, String confirmPassword, Integer gradeId) {
+        Map<String, String> errors = ValidationUtil.validateRegistration(name, email, password, confirmPassword, gradeId);
         if (!errors.isEmpty()) {
             throw new ValidationException(errors);
         }
@@ -59,6 +63,7 @@ public class AuthService {
             user.setEmail(cleanEmail);
             user.setPasswordHash(PasswordUtil.hash(password));
             user.setRole("STUDENT");
+            user.setGradeId(gradeId);
             return userDAO.insert(user);
         } catch (SQLIntegrityConstraintViolationException e) {
             throw emailTaken();

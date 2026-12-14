@@ -7,6 +7,8 @@ public class User {
     private String email;
     private String passwordHash;
     private String role;
+    private Integer gradeId;
+    private String gradeLabel;
 
     public int getId() {
         return id;
@@ -46,5 +48,21 @@ public class User {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public Integer getGradeId() {
+        return gradeId;
+    }
+
+    public void setGradeId(Integer gradeId) {
+        this.gradeId = gradeId;
+    }
+
+    public String getGradeLabel() {
+        return gradeLabel;
+    }
+
+    public void setGradeLabel(String gradeLabel) {
+        this.gradeLabel = gradeLabel;
     }
 }
