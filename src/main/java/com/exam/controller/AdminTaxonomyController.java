@@ -88,11 +88,7 @@ public class AdminTaxonomyController extends HttpServlet {
         request.setAttribute("pageTitle", "Grades and subjects");
         request.setAttribute("grades", taxonomyService.grades());
         request.setAttribute("subjects", taxonomyService.subjects(false));
-        Map<Integer, java.util.List<Subject>> subjectsByGrade = new HashMap<>();
-        for (Grade grade : taxonomyService.grades()) {
-            subjectsByGrade.put(grade.getId(), taxonomyService.subjectsForGrade(grade.getId()));
-        }
-        request.setAttribute("subjectsByGrade", subjectsByGrade);
+        request.setAttribute("subjectsByGrade", taxonomyService.subjectsByGradeMap());
         int gradeId = parseInt(request.getParameter("gradeId"));
         int subjectId = parseInt(request.getParameter("subjectId"));
         request.setAttribute("topics", gradeId > 0 && subjectId > 0 ? taxonomyService.topics(gradeId, subjectId) : java.util.List.of());

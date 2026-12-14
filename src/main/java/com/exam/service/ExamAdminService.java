@@ -70,11 +70,25 @@ public class ExamAdminService {
         List<Integer> cleanIds = cleanQuestionIds(questionIds);
         validate(exam, cleanIds);
         try {
-            int id = examDAO.insert(exam);
-            examDAO.replaceQuestions(id, cleanIds);
-            return id;
+            return examDAO.insertWithQuestions(exam, cleanIds);
         } catch (SQLException e) {
             throw new DataAccessException("Could not create exam", e);
+        }
+    }
+
+    public List<Exam> findAllPaged(int page, int size) {
+        try {
+            return examDAO.findAllPaged(Math.max(0, (page - 1) * size), size);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load exams", e);
+        }
+    }
+
+    public int countAll() {
+        try {
+            return examDAO.countAll();
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not count exams", e);
         }
     }
 
@@ -86,21 +100,21 @@ public class ExamAdminService {
         List<Integer> cleanIds = cleanQuestionIds(questionIds);
         validate(exam, cleanIds);
         try {
-            boolean updated = examDAO.update(exam);
-            if (updated) {
-                examDAO.replaceQuestions(exam.getId(), cleanIds);
-            }
-            return updated;
+            return examDAO.updateWithQuestions(exam, cleanIds);
         } catch (SQLException e) {
             throw new DataAccessException("Could not update exam", e);
         }
     }
 
     public boolean delete(int id) {
+        return archive(id);
+    }
+
+    public boolean archive(int id) {
         try {
-            return examDAO.delete(id);
+            return examDAO.archive(id);
         } catch (SQLException e) {
-            throw new DataAccessException("Could not delete exam", e);
+            throw new DataAccessException("Could not archive exam", e);
         }
     }
 

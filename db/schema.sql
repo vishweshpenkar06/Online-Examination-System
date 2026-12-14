@@ -44,6 +44,7 @@ CREATE TABLE users (
   role          ENUM('ADMIN','STUDENT') NOT NULL DEFAULT 'STUDENT',
   grade_id      INT NULL,
   created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (grade_id) REFERENCES grades(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -63,6 +64,7 @@ CREATE TABLE questions (
   explanation    TEXT NULL,
   status         ENUM('DRAFT','PUBLISHED','ARCHIVED') NOT NULL DEFAULT 'PUBLISHED',
   created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (grade_id) REFERENCES grades(id) ON DELETE SET NULL,
   FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE SET NULL,
   FOREIGN KEY (topic_id) REFERENCES topics(id) ON DELETE SET NULL,
@@ -122,7 +124,8 @@ CREATE TABLE results (
   FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE,
   INDEX idx_results_student (student_id, submitted_at),
-  INDEX idx_results_exam (exam_id, submitted_at)
+  INDEX idx_results_exam (exam_id, submitted_at),
+  INDEX idx_results_student_exam (student_id, exam_id, submitted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE result_answers (

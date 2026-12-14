@@ -24,16 +24,33 @@ public class ExamDAO {
             + "LEFT JOIN (SELECT exam_id, COUNT(*) AS question_count, SUM(marks) AS max_marks FROM exam_questions GROUP BY exam_id) eq ON eq.exam_id = e.id ";
 
     public List<Exam> findAll() throws SQLException {
-        String sql = SELECT_COLUMNS + "ORDER BY e.id DESC";
+        return findAllPaged(0, Integer.MAX_VALUE);
+    }
+
+    public List<Exam> findAllPaged(int offset, int limit) throws SQLException {
+        String sql = SELECT_COLUMNS + "ORDER BY e.id DESC LIMIT ? OFFSET ?";
         List<Exam> exams = new ArrayList<>();
         try (Connection connection = DBConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet resultSet = statement.executeQuery()) {
-            while (resultSet.next()) {
-                exams.add(map(resultSet));
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, limit);
+            statement.setInt(2, offset);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    exams.add(map(resultSet));
+                }
             }
         }
         return exams;
+    }
+
+    public int countAll() throws SQLException {
+        String sql = "SELECT COUNT(*) FROM exams";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            resultSet.next();
+            return resultSet.getInt(1);
+        }
     }
 
     public List<Exam> findPublishedByGrade(int gradeId) throws SQLException {
@@ -109,34 +126,114 @@ public class ExamDAO {
         }
     }
 
+    public boolean archive(int id) throws SQLException {
+        String sql = "UPDATE exams SET status = 'ARCHIVED' WHERE id = ?";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, id);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    public int insertWithQuestions(Exam exam, List<Integer> questionIds) throws SQLException {
+        try (Connection connection = DBConnection.getConnection()) {
+            try {
+                connection.setAutoCommit(false);
+                int id;
+                String sql = "INSERT INTO exams (title, instructions, grade_id, subject_id, duration_minutes, max_attempts, "
+                        + "pass_percent, negative_marking, shuffle_questions, shuffle_options, result_mode, status, starts_at, ends_at, created_by) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                    bind(statement, exam);
+                    statement.executeUpdate();
+                    try (ResultSet keys = statement.getGeneratedKeys()) {
+                        if (!keys.next()) {
+                            throw new SQLException("Exam insert did not return an id");
+                        }
+                        id = keys.getInt(1);
+                    }
+                }
+                exam.setId(id);
+                replaceQuestions(connection, id, questionIds);
+                connection.commit();
+                return id;
+            } catch (SQLException e) {
+                rollback(connection, e);
+                throw e;
+            }
+        }
+    }
+
+    public boolean updateWithQuestions(Exam exam, List<Integer> questionIds) throws SQLException {
+        try (Connection connection = DBConnection.getConnection()) {
+            try {
+                connection.setAutoCommit(false);
+                String sql = "UPDATE exams SET title = ?, instructions = ?, grade_id = ?, subject_id = ?, duration_minutes = ?, "
+                        + "max_attempts = ?, pass_percent = ?, negative_marking = ?, shuffle_questions = ?, shuffle_options = ?, "
+                        + "result_mode = ?, status = ?, starts_at = ?, ends_at = ? WHERE id = ?";
+                boolean updated;
+                try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                    bind(statement, exam);
+                    statement.setInt(15, exam.getId());
+                    updated = statement.executeUpdate() == 1;
+                }
+                if (updated) {
+                    replaceQuestions(connection, exam.getId(), questionIds);
+                }
+                connection.commit();
+                return updated;
+            } catch (SQLException e) {
+                rollback(connection, e);
+                throw e;
+            }
+        }
+    }
+
+    private void rollback(Connection connection, SQLException failure) throws SQLException {
+        try {
+            connection.rollback();
+        } catch (SQLException rollbackFailure) {
+            failure.addSuppressed(rollbackFailure);
+        }
+    }
+
     public void replaceQuestions(int examId, List<Integer> questionIds) throws SQLException {
         try (Connection connection = DBConnection.getConnection()) {
             try {
                 connection.setAutoCommit(false);
-                try (PreparedStatement delete = connection.prepareStatement("DELETE FROM exam_questions WHERE exam_id = ?")) {
-                    delete.setInt(1, examId);
-                    delete.executeUpdate();
-                }
-                try (PreparedStatement insert = connection.prepareStatement(
-                        "INSERT INTO exam_questions (exam_id, question_id, position_no, marks) "
-                                + "SELECT ?, id, ?, marks FROM questions WHERE id = ?")) {
-                    for (int index = 0; index < questionIds.size(); index++) {
-                        insert.setInt(1, examId);
-                        insert.setInt(2, index + 1);
-                        insert.setInt(3, questionIds.get(index));
-                        insert.addBatch();
-                    }
-                    insert.executeBatch();
-                }
+                replaceQuestions(connection, examId, questionIds);
                 connection.commit();
             } catch (SQLException e) {
-                try {
-                    connection.rollback();
-                } catch (SQLException rollbackFailure) {
-                    e.addSuppressed(rollbackFailure);
-                }
+                rollback(connection, e);
                 throw e;
             }
+        }
+    }
+
+    private void replaceQuestions(Connection connection, int examId, List<Integer> questionIds) throws SQLException {
+        try (PreparedStatement delete = connection.prepareStatement("DELETE FROM exam_questions WHERE exam_id = ?")) {
+            delete.setInt(1, examId);
+            delete.executeUpdate();
+        }
+        if (questionIds == null || questionIds.isEmpty()) {
+            return;
+        }
+        int inserted = 0;
+        try (PreparedStatement insert = connection.prepareStatement(
+                "INSERT INTO exam_questions (exam_id, question_id, position_no, marks) "
+                        + "SELECT ?, id, ?, marks FROM questions WHERE id = ?")) {
+            for (int index = 0; index < questionIds.size(); index++) {
+                insert.setInt(1, examId);
+                insert.setInt(2, index + 1);
+                insert.setInt(3, questionIds.get(index));
+                insert.addBatch();
+            }
+            for (int count : insert.executeBatch()) {
+                inserted += Math.max(0, count);
+            }
+        }
+        if (inserted != questionIds.size()) {
+            throw new SQLException("Some exam questions could not be added", "23000", 1452);
         }
     }
 

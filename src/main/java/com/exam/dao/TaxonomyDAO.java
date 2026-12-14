@@ -89,6 +89,22 @@ public class TaxonomyDAO {
         return subjects;
     }
 
+    public java.util.Map<Integer, List<Subject>> findSubjectsByGradeMap() throws SQLException {
+        String sql = "SELECT gs.grade_id, s.id, s.name, s.slug, s.accent_color, s.sort_order, s.active "
+                + "FROM grade_subjects gs JOIN subjects s ON s.id = gs.subject_id "
+                + "WHERE s.active = 1 ORDER BY gs.grade_id, s.sort_order, s.name";
+        java.util.Map<Integer, List<Subject>> map = new java.util.LinkedHashMap<>();
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                int gradeId = resultSet.getInt("grade_id");
+                map.computeIfAbsent(gradeId, ignored -> new ArrayList<>()).add(mapSubject(resultSet));
+            }
+        }
+        return map;
+    }
+
     public boolean gradeSubjectExists(int gradeId, int subjectId) throws SQLException {
         String sql = "SELECT 1 FROM grade_subjects WHERE grade_id = ? AND subject_id = ?";
         try (Connection connection = DBConnection.getConnection();

@@ -136,6 +136,79 @@ public class QuestionDAO {
         }
     }
 
+    public boolean archive(int id) throws SQLException {
+        String sql = "UPDATE questions SET status = 'ARCHIVED' WHERE id = ?";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, id);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    public List<Question> findFilteredPaged(Integer gradeId, Integer subjectId, String status, String query, int offset, int limit) throws SQLException {
+        StringBuilder sql = new StringBuilder(SELECT_COLUMNS).append("WHERE 1 = 1 ");
+        appendQuestionFilters(sql, gradeId, subjectId, status, query);
+        sql.append("ORDER BY q.id DESC LIMIT ? OFFSET ?");
+        List<Question> questions = new ArrayList<>();
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            int index = bindQuestionFilters(statement, gradeId, subjectId, status, query);
+            statement.setInt(index++, limit);
+            statement.setInt(index, offset);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    questions.add(map(resultSet));
+                }
+            }
+        }
+        return questions;
+    }
+
+    public int countFiltered(Integer gradeId, Integer subjectId, String status, String query) throws SQLException {
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM questions q WHERE 1 = 1 ");
+        appendQuestionFilters(sql, gradeId, subjectId, status, query);
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            bindQuestionFilters(statement, gradeId, subjectId, status, query);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getInt(1);
+            }
+        }
+    }
+
+    private void appendQuestionFilters(StringBuilder sql, Integer gradeId, Integer subjectId, String status, String query) {
+        if (gradeId != null && gradeId > 0) {
+            sql.append("AND q.grade_id = ? ");
+        }
+        if (subjectId != null && subjectId > 0) {
+            sql.append("AND q.subject_id = ? ");
+        }
+        if (status != null && !status.isBlank()) {
+            sql.append("AND q.status = ? ");
+        }
+        if (query != null && !query.isBlank()) {
+            sql.append("AND q.question_text LIKE ? ");
+        }
+    }
+
+    private int bindQuestionFilters(PreparedStatement statement, Integer gradeId, Integer subjectId, String status, String query) throws SQLException {
+        int index = 1;
+        if (gradeId != null && gradeId > 0) {
+            statement.setInt(index++, gradeId);
+        }
+        if (subjectId != null && subjectId > 0) {
+            statement.setInt(index++, subjectId);
+        }
+        if (status != null && !status.isBlank()) {
+            statement.setString(index++, status.trim().toUpperCase());
+        }
+        if (query != null && !query.isBlank()) {
+            statement.setString(index++, "%" + query.trim() + "%");
+        }
+        return index;
+    }
+
     public int count() throws SQLException {
         String sql = "SELECT COUNT(*) FROM questions";
         try (Connection connection = DBConnection.getConnection();

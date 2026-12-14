@@ -132,4 +132,12 @@
     </c:otherwise>
 </c:choose>
 
+<c:if test="${totalPages > 1}">
+    <nav class="toolbar" aria-label="Question pages">
+        <c:if test="${currentPage > 1}"><a class="btn btn-secondary" href="${ctx}/admin/questions?gradeId=${selectedGradeId}&amp;subjectId=${selectedSubjectId}&amp;status=${selectedStatus}&amp;q=${fn:escapeXml(searchQuery)}&amp;page=${currentPage - 1}">Previous</a></c:if>
+        <span>Page ${currentPage} of ${totalPages} · ${totalQuestions} questions</span>
+        <c:if test="${currentPage < totalPages}"><a class="btn btn-secondary" href="${ctx}/admin/questions?gradeId=${selectedGradeId}&amp;subjectId=${selectedSubjectId}&amp;status=${selectedStatus}&amp;q=${fn:escapeXml(searchQuery)}&amp;page=${currentPage + 1}">Next</a></c:if>
+    </nav>
+</c:if>
+
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

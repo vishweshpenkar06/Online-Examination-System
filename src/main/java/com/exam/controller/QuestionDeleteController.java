@@ -16,7 +16,7 @@ public class QuestionDeleteController extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         int id = parseId(request.getParameter("id"));
-        if (id <= 0 || !questionService.delete(id)) {
+        if (id <= 0 || !questionService.archive(id)) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }

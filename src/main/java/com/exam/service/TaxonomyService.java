@@ -58,6 +58,14 @@ public class TaxonomyService {
         }
     }
 
+    public java.util.Map<Integer, List<Subject>> subjectsByGradeMap() {
+        try {
+            return taxonomyDAO.findSubjectsByGradeMap();
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load grade subjects", e);
+        }
+    }
+
     public List<Topic> topics(int gradeId, int subjectId) {
         try {
             return taxonomyDAO.findTopics(gradeId, subjectId);

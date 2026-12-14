@@ -46,23 +46,27 @@ public class StudentDashboardController extends HttpServlet {
             }
         }
 
+        List<Result> results = examService.findStudentResults(studentId);
         Grade grade = gradeId == null ? null : taxonomyService.gradeById(gradeId).orElse(null);
         request.setAttribute("studentGrade", grade);
         if (grade != null) {
             request.setAttribute("studentGradeLabel", grade.getLabel());
             List<Exam> exams = examService.publishedExamsForGrade(grade.getId());
             for (Exam exam : exams) {
-                exam.setAttemptsUsed(examService.attemptsUsed(studentId, exam.getId()));
-                examService.findLatestResult(studentId, exam.getId()).ifPresent(latest -> {
+                List<Result> examResults = results.stream()
+                        .filter(result -> Integer.valueOf(exam.getId()).equals(result.getExamId()))
+                        .toList();
+                exam.setAttemptsUsed(examResults.size());
+                if (!examResults.isEmpty()) {
+                    Result latest = examResults.get(0);
                     exam.setLatestResultId(latest.getId());
                     exam.setLatestPercent(latest.getPercentage());
-                });
+                }
             }
             request.setAttribute("exams", exams);
             request.setAttribute("subjects", taxonomyService.subjectsForGrade(grade.getId()));
         }
 
-        List<Result> results = examService.findStudentResults(studentId);
         request.setAttribute("results", results);
         request.setAttribute("latestResult", results.isEmpty() ? null : results.get(0));
         request.setAttribute("result", results.isEmpty() ? null : results.get(0));

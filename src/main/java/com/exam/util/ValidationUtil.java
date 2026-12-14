@@ -87,6 +87,14 @@ public final class ValidationUtil {
         checkOption(errors, "optionB", "Option B", optionB);
         checkOption(errors, "optionC", "Option C", optionC);
         checkOption(errors, "optionD", "Option D", optionD);
+        java.util.Set<String> seenOptions = new java.util.HashSet<>();
+        for (String option : new String[] {optionA, optionB, optionC, optionD}) {
+            String cleanOption = trim(option).toLowerCase(java.util.Locale.ROOT);
+            if (!cleanOption.isEmpty() && !seenOptions.add(cleanOption)) {
+                errors.put("options", "Options must be different from one another.");
+                break;
+            }
+        }
 
         String correct = trim(correctOption).toUpperCase(Locale.ROOT);
         if (!correct.matches("[ABCD]")) {

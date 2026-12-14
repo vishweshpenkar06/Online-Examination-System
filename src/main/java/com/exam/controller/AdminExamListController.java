@@ -24,10 +24,25 @@ public class AdminExamListController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        int page = Math.max(1, parseInt(request.getParameter("page"), 1));
+        int size = 20;
+        int total = examAdminService.countAll();
+        int totalPages = Math.max(1, (int) Math.ceil(total / (double) size));
+        page = Math.min(page, totalPages);
         request.setAttribute("pageTitle", "Exams");
-        request.setAttribute("exams", examAdminService.findAll());
+        request.setAttribute("exams", examAdminService.findAllPaged(page, size));
+        request.setAttribute("currentPage", page);
+        request.setAttribute("totalPages", totalPages);
         request.setAttribute("grades", taxonomyService.grades());
         request.setAttribute("subjects", taxonomyService.subjects(false));
         request.getRequestDispatcher("/WEB-INF/views/admin/exams.jsp").forward(request, response);
+    }
+
+    private int parseInt(String value, int fallback) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 }

@@ -22,7 +22,17 @@ public class QuestionListController extends HttpServlet {
         Integer gradeId = parseNullableInt(request.getParameter("gradeId"));
         Integer subjectId = parseNullableInt(request.getParameter("subjectId"));
         String status = request.getParameter("status");
-        request.setAttribute("questions", questionService.findFiltered(gradeId, subjectId, status, null));
+        String query = request.getParameter("q");
+        int page = Math.max(1, parseInt(request.getParameter("page"), 1));
+        int size = 20;
+        int total = questionService.countFiltered(gradeId, subjectId, status, query);
+        int totalPages = Math.max(1, (int) Math.ceil(total / (double) size));
+        page = Math.min(page, totalPages);
+        request.setAttribute("questions", questionService.findFilteredPaged(gradeId, subjectId, status, query, page, size));
+        request.setAttribute("currentPage", page);
+        request.setAttribute("totalPages", totalPages);
+        request.setAttribute("totalQuestions", total);
+        request.setAttribute("searchQuery", query);
         request.setAttribute("grades", taxonomyService.grades());
         request.setAttribute("subjects", gradeId != null && gradeId > 0
                 ? taxonomyService.subjectsForGrade(gradeId) : taxonomyService.subjects(true));
@@ -30,6 +40,14 @@ public class QuestionListController extends HttpServlet {
         request.setAttribute("selectedSubjectId", subjectId);
         request.setAttribute("selectedStatus", status);
         request.getRequestDispatcher("/WEB-INF/views/admin/questions.jsp").forward(request, response);
+    }
+
+    private int parseInt(String value, int fallback) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     private Integer parseNullableInt(String value) {

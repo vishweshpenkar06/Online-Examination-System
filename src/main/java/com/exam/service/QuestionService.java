@@ -47,6 +47,30 @@ public class QuestionService {
         }
     }
 
+    public List<Question> findFilteredPaged(Integer gradeId, Integer subjectId, String status, String query, int page, int size) {
+        try {
+            return questionDAO.findFilteredPaged(gradeId, subjectId, status, query, Math.max(0, (page - 1) * size), size);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load questions", e);
+        }
+    }
+
+    public int countFiltered(Integer gradeId, Integer subjectId, String status, String query) {
+        try {
+            return questionDAO.countFiltered(gradeId, subjectId, status, query);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not count questions", e);
+        }
+    }
+
+    public boolean archive(int id) {
+        try {
+            return questionDAO.archive(id);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not archive question", e);
+        }
+    }
+
     public List<Question> findFiltered(Integer gradeId, Integer subjectId, String status, String query) {
         String cleanStatus = ValidationUtil.trim(status).toUpperCase(Locale.ROOT);
         String cleanQuery = ValidationUtil.trim(query).toLowerCase(Locale.ROOT);
@@ -157,6 +181,14 @@ public class QuestionService {
     }
 
     private void validateTaxonomy(Question question, Map<String, String> errors) {
+        if ("PUBLISHED".equalsIgnoreCase(question.getStatus())) {
+            if (question.getGradeId() == null) {
+                errors.put("gradeId", "Published questions need a grade.");
+            }
+            if (question.getSubjectId() == null) {
+                errors.put("subjectId", "Published questions need a subject.");
+            }
+        }
         TaxonomyService taxonomyService = new TaxonomyService();
         if (question.getGradeId() != null && taxonomyService.gradeById(question.getGradeId()).isEmpty()) {
             errors.put("gradeId", "Choose a valid grade.");

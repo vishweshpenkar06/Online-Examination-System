@@ -26,10 +26,17 @@ public class AdminResultsController extends HttpServlet {
         Integer gradeId = parseNullableInt(request.getParameter("gradeId"));
         Integer subjectId = parseNullableInt(request.getParameter("subjectId"));
         Integer examId = parseNullableInt(request.getParameter("examId"));
-        List<Result> results = examService.findAllResults(gradeId, subjectId, examId);
+        int page = Math.max(1, parseInt(request.getParameter("page"), 1));
+        int size = 20;
+        int total = examService.countResults(gradeId, subjectId, examId);
+        int totalPages = Math.max(1, (int) Math.ceil(total / (double) size));
+        page = Math.min(page, totalPages);
+        List<Result> results = examService.findResultsPaged(gradeId, subjectId, examId, page, size);
 
         request.setAttribute("pageTitle", "Results");
         request.setAttribute("results", results);
+        request.setAttribute("currentPage", page);
+        request.setAttribute("totalPages", totalPages);
         request.setAttribute("grades", taxonomyService.grades());
         request.setAttribute("subjects", gradeId != null && gradeId > 0
                 ? taxonomyService.subjectsForGrade(gradeId) : taxonomyService.subjects(true));
@@ -37,11 +44,18 @@ public class AdminResultsController extends HttpServlet {
         request.setAttribute("selectedGradeId", gradeId);
         request.setAttribute("selectedSubjectId", subjectId);
         request.setAttribute("selectedExamId", examId);
-        request.setAttribute("attemptCount", results.size());
-        request.setAttribute("averagePercent", results.isEmpty() ? 0
-                : Math.round(results.stream().mapToInt(Result::getPercentage).average().orElse(0)));
-        request.setAttribute("passCount", results.stream().filter(Result::isPassed).count());
+        request.setAttribute("attemptCount", total);
+        request.setAttribute("averagePercent", examService.averagePercent(gradeId, subjectId, examId));
+        request.setAttribute("passCount", examService.countPassedResults(gradeId, subjectId, examId));
         request.getRequestDispatcher("/WEB-INF/views/admin/results.jsp").forward(request, response);
+    }
+
+    private int parseInt(String value, int fallback) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     private Integer parseNullableInt(String value) {

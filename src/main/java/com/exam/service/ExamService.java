@@ -217,6 +217,38 @@ public class ExamService {
         }
     }
 
+    public List<Result> findResultsPaged(Integer gradeId, Integer subjectId, Integer examId, int page, int size) {
+        try {
+            return resultDAO.findAllPaged(gradeId, subjectId, examId, Math.max(0, (page - 1) * size), size);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load results", e);
+        }
+    }
+
+    public int countResults(Integer gradeId, Integer subjectId, Integer examId) {
+        try {
+            return resultDAO.countAll(gradeId, subjectId, examId);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not count results", e);
+        }
+    }
+
+    public int averagePercent(Integer gradeId, Integer subjectId, Integer examId) {
+        try {
+            return (int) Math.round(resultDAO.averagePercent(gradeId, subjectId, examId));
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not summarise results", e);
+        }
+    }
+
+    public int countPassedResults(Integer gradeId, Integer subjectId, Integer examId) {
+        try {
+            return resultDAO.countPassed(gradeId, subjectId, examId);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not summarise results", e);
+        }
+    }
+
     public List<ResultAnswer> findAnswers(int resultId) {
         try {
             return resultDAO.findAnswers(resultId);

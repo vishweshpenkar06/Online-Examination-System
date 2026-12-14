@@ -185,6 +185,10 @@ public class ResultDAO {
                 if (result.getExamId() == null && existsByStudentId(connection, result.getStudentId())) {
                     throw new SQLException("Student already has a legacy result", "23000", 1062);
                 }
+                if (result.getExamId() != null) {
+                    int attemptNo = allocateAttemptNo(connection, result);
+                    result.setAttemptNo(attemptNo);
+                }
                 int resultId;
                 try (PreparedStatement statement = connection.prepareStatement(resultSql, Statement.RETURN_GENERATED_KEYS)) {
                     statement.setInt(1, result.getStudentId());
@@ -252,6 +256,125 @@ public class ResultDAO {
                 throw e;
             }
         }
+    }
+
+    private int allocateAttemptNo(Connection connection, Result result) throws SQLException {
+        int maxAttempts;
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT max_attempts FROM exams WHERE id = ? FOR UPDATE")) {
+            statement.setInt(1, result.getExamId());
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    throw new SQLException("Exam not found", "23000", 1452);
+                }
+                maxAttempts = resultSet.getInt(1);
+            }
+        }
+        int used;
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT COUNT(*) FROM results WHERE exam_id = ? AND student_id = ?")) {
+            statement.setInt(1, result.getExamId());
+            statement.setInt(2, result.getStudentId());
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                used = resultSet.getInt(1);
+            }
+        }
+        if (used >= maxAttempts) {
+            throw new SQLException("Student has used all attempts for this exam", "23000", 1062);
+        }
+        return used + 1;
+    }
+
+    public List<Result> findAllPaged(Integer gradeId, Integer subjectId, Integer examId, int offset, int limit) throws SQLException {
+        StringBuilder sql = new StringBuilder(RESULT_COLUMNS).append("WHERE 1 = 1 ");
+        appendResultFilters(sql, gradeId, subjectId, examId);
+        sql.append("ORDER BY r.submitted_at DESC, r.id DESC LIMIT ? OFFSET ?");
+        List<Result> results = new ArrayList<>();
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            int index = bindResultFilters(statement, gradeId, subjectId, examId);
+            statement.setInt(index++, limit);
+            statement.setInt(index, offset);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    results.add(mapResult(resultSet));
+                }
+            }
+        }
+        return results;
+    }
+
+    public int countAll(Integer gradeId, Integer subjectId, Integer examId) throws SQLException {
+        StringBuilder sql = new StringBuilder(
+                "SELECT COUNT(*) FROM results r LEFT JOIN exams e ON e.id = r.exam_id WHERE 1 = 1 ");
+        appendResultFilters(sql, gradeId, subjectId, examId);
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            bindResultFilters(statement, gradeId, subjectId, examId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getInt(1);
+            }
+        }
+    }
+
+    public double averagePercent(Integer gradeId, Integer subjectId, Integer examId) throws SQLException {
+        StringBuilder sql = new StringBuilder(
+                "SELECT AVG(CASE WHEN r.max_marks > 0 THEN r.score * 100 / r.max_marks WHEN r.total > 0 THEN r.score * 100 / r.total ELSE 0 END) "
+                        + "FROM results r LEFT JOIN exams e ON e.id = r.exam_id WHERE 1 = 1 ");
+        appendResultFilters(sql, gradeId, subjectId, examId);
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            bindResultFilters(statement, gradeId, subjectId, examId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    return 0;
+                }
+                double value = resultSet.getDouble(1);
+                return resultSet.wasNull() ? 0 : value;
+            }
+        }
+    }
+
+    public int countPassed(Integer gradeId, Integer subjectId, Integer examId) throws SQLException {
+        StringBuilder sql = new StringBuilder(
+                "SELECT COUNT(*) FROM results r LEFT JOIN exams e ON e.id = r.exam_id WHERE r.passed = 1 ");
+        appendResultFilters(sql, gradeId, subjectId, examId);
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            bindResultFilters(statement, gradeId, subjectId, examId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getInt(1);
+            }
+        }
+    }
+
+    private void appendResultFilters(StringBuilder sql, Integer gradeId, Integer subjectId, Integer examId) {
+        if (gradeId != null && gradeId > 0) {
+            sql.append("AND e.grade_id = ? ");
+        }
+        if (subjectId != null && subjectId > 0) {
+            sql.append("AND e.subject_id = ? ");
+        }
+        if (examId != null && examId > 0) {
+            sql.append("AND r.exam_id = ? ");
+        }
+    }
+
+    private int bindResultFilters(PreparedStatement statement, Integer gradeId, Integer subjectId, Integer examId) throws SQLException {
+        int index = 1;
+        if (gradeId != null && gradeId > 0) {
+            statement.setInt(index++, gradeId);
+        }
+        if (subjectId != null && subjectId > 0) {
+            statement.setInt(index++, subjectId);
+        }
+        if (examId != null && examId > 0) {
+            statement.setInt(index++, examId);
+        }
+        return index;
     }
 
     private boolean existsByStudentId(Connection connection, int studentId) throws SQLException {
