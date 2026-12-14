@@ -18,7 +18,8 @@
     <link rel="preload" href="${ctx}/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="${ctx}/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="${ctx}/webjars/bootstrap/5.3.8/css/bootstrap.min.css">
-    <link rel="stylesheet" href="${ctx}/assets/css/style.css">
+    <link rel="stylesheet" href="${ctx}/assets/css/base.css?v=6">
+    <link rel="stylesheet" href="${ctx}/assets/css/pages.css?v=6">
 </head>
 <body class="${adminArea ? 'is-admin' : ''} ${authPage ? 'is-auth' : ''}">
 <jsp:include page="/WEB-INF/views/common/icons.jsp"/>

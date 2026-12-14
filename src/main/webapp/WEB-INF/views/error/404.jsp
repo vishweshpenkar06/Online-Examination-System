@@ -11,7 +11,8 @@
     <script src="${ctx}/assets/js/theme-init.js"></script>
     <link rel="preload" href="${ctx}/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="${ctx}/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="${ctx}/assets/css/style.css">
+    <link rel="stylesheet" href="${ctx}/assets/css/base.css?v=6">
+    <link rel="stylesheet" href="${ctx}/assets/css/pages.css?v=6">
 </head>
 <body class="error-page">
 <jsp:include page="/WEB-INF/views/common/icons.jsp"/>

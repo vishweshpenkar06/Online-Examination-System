@@ -1,5 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<c:set var="footerUri" value="${pageContext.request.requestURI}"/>
 </main>
 <c:choose>
     <c:when test="${adminArea}">
@@ -49,10 +51,18 @@
 </dialog>
 
 <script src="${pageContext.request.contextPath}/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js"></script>
-<script src="${pageContext.request.contextPath}/assets/js/app.js"></script>
-<script src="${pageContext.request.contextPath}/assets/js/question-editor.js"></script>
-<script src="${pageContext.request.contextPath}/assets/js/exam.js"></script>
-<script src="${pageContext.request.contextPath}/assets/js/taxonomy.js"></script>
-<script src="${pageContext.request.contextPath}/assets/js/exam-builder.js"></script>
+<script src="${pageContext.request.contextPath}/assets/js/app.js?v=6"></script>
+<c:if test="${fn:contains(footerUri, '/admin/questions')}">
+    <script src="${pageContext.request.contextPath}/assets/js/question-editor.js?v=6"></script>
+</c:if>
+<c:if test="${fn:contains(footerUri, '/student/exam')}">
+    <script src="${pageContext.request.contextPath}/assets/js/exam.js?v=6"></script>
+</c:if>
+<c:if test="${fn:contains(footerUri, '/admin/taxonomy') or fn:contains(footerUri, '/admin/questions') or fn:contains(footerUri, '/admin/exams')}">
+    <script src="${pageContext.request.contextPath}/assets/js/taxonomy.js?v=6"></script>
+</c:if>
+<c:if test="${fn:contains(footerUri, '/admin/exams')}">
+    <script src="${pageContext.request.contextPath}/assets/js/exam-builder.js?v=6"></script>
+</c:if>
 </body>
 </html>
