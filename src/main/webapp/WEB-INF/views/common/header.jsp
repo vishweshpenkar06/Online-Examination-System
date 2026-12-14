@@ -7,6 +7,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${empty requestScope.pageTitle ? 'ExamPortal' : requestScope.pageTitle}"/> | ExamPortal</title>
+    <link rel="icon" href="${ctx}/assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="${ctx}/webjars/bootstrap/5.3.8/css/bootstrap.min.css">
     <link rel="stylesheet" href="${ctx}/assets/css/style.css">
 </head>

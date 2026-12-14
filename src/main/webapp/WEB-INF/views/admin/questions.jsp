@@ -46,7 +46,7 @@
                                     <a class="btn btn-outline-secondary btn-sm"
                                        href="${ctx}/admin/questions/edit?id=${question.id}">Edit</a>
                                     <form method="post" action="${ctx}/admin/questions/delete"
-                                          class="d-inline" data-confirm="Delete this question?">
+                                          class="d-inline ms-1" data-confirm="Delete this question?">
                                         <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">
                                         <input type="hidden" name="id" value="${question.id}">
                                         <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>

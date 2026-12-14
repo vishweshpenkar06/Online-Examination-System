@@ -36,6 +36,14 @@ public class ExamService {
         }
     }
 
+    public int questionCount() {
+        try {
+            return questionDAO.count();
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not count questions", e);
+        }
+    }
+
     public boolean hasAttempted(int studentId) {
         try {
             return resultDAO.existsByStudentId(studentId);
