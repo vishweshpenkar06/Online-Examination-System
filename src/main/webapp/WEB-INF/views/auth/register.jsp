@@ -8,18 +8,18 @@
     <div class="auth-layout">
         <aside class="auth-brand" aria-label="About the exam">
             <div class="auth-brand-inner">
-                <p class="eyebrow eyebrow--light">ExamPortal · Java &amp; OOP</p>
+                <p class="eyebrow eyebrow--light">ExamPortal · Classes 1–12</p>
                 <h2 class="auth-brand-title">Start with<br>a clear head.</h2>
                 <p class="auth-brand-copy">
-                    Create your student account, take the exam once, and see exactly
-                    how you did. The review shows your answer beside the correct one.
+                    Create your student account with your class, take a subject paper,
+                    and see exactly how you did.
                 </p>
                 <ul class="auth-points">
-                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No time limit, no scheduling</li>
-                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Answers are scored instantly</li>
-                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Your result stays available</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Choose your class once</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Rules are shown before you begin</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Topic-wise feedback after submission</li>
                 </ul>
-                <p class="auth-brand-note">One account. One attempt.</p>
+                <p class="auth-brand-note">Your class. Your subject. Your attempt.</p>
             </div>
         </aside>
 
@@ -124,7 +124,7 @@
                 <p class="auth-switch">Already registered? <a href="${ctx}/login">Sign in</a></p>
                 <p class="auth-note">
                     <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
-                    Your password is stored securely. You can take the exam once.
+                    Your password is stored securely. Attempt limits are set by each exam.
                 </p>
             </div>
         </section>

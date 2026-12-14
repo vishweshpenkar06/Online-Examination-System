@@ -10,8 +10,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A focused online examination for Java and object-oriented programming, with instant scoring and a clear answer review.">
-    <meta name="theme-color" content="#f7f4ee">
+    <meta name="description" content="Grade-wise and subject-wise online exams for Classes 1–12, with configurable papers and clear result reports.">
+    <meta name="theme-color" content="#eef3ef">
     <title><c:out value="${empty requestScope.pageTitle ? 'ExamPortal' : requestScope.pageTitle}"/> | ExamPortal</title>
     <link rel="icon" href="${ctx}/assets/favicon.svg" type="image/svg+xml">
     <script src="${ctx}/assets/js/theme-init.js"></script>

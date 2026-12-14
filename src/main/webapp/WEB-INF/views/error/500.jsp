@@ -44,7 +44,7 @@
     </div>
 </main>
 <footer class="error-footer page-width">
-    <p>ExamPortal · Focused assessment for Java and OOP.</p>
+    <p>ExamPortal · Grade-wise exams for Classes 1–12.</p>
 </footer>
 <script src="${ctx}/assets/js/app.js"></script>
 </body>

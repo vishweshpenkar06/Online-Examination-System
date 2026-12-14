@@ -22,6 +22,7 @@ public class Exam {
     private Integer createdBy;
     private String gradeLabel;
     private String subjectName;
+    private String subjectSlug;
     private int questionCount;
     private double maxMarks;
     private int attemptsUsed;
@@ -170,6 +171,14 @@ public class Exam {
 
     public void setSubjectName(String subjectName) {
         this.subjectName = subjectName;
+    }
+
+    public String getSubjectSlug() {
+        return subjectSlug;
+    }
+
+    public void setSubjectSlug(String subjectSlug) {
+        this.subjectSlug = subjectSlug;
     }
 
     public int getQuestionCount() {

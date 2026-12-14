@@ -6,11 +6,11 @@
 <div class="home-page">
     <section class="home-hero page-width">
         <div class="hero-copy">
-            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Online examination · Java &amp; OOP</p>
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Classes 1–12 · Grade-wise exams</p>
             <h1 class="hero-title">Prove what<br><span>you know.</span></h1>
             <p class="hero-lede">
-                A focused online exam for Java and object-oriented programming.
-                Ten questions, no time limit, and a clear answer review when you are done.
+                Subject exams for every class, with clear instructions, a calm question-by-question runner,
+                and a result report that shows what to revise next.
             </p>
             <div class="hero-actions">
                 <c:choose>
@@ -36,9 +36,9 @@
                 </c:choose>
             </div>
             <ul class="hero-facts">
-                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>10 questions</li>
-                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No time limit</li>
-                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Instant score</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Classes 1–12</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Subject papers</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Topic-wise feedback</li>
             </ul>
         </div>
 
@@ -79,20 +79,20 @@
             <p class="eyebrow">What to expect</p>
             <h2 class="section-title" id="expect-title">A quieter way to be assessed.</h2>
             <p class="section-lede">
-                No timers, no hidden steps, and no guesswork about what happens next.
-                The exam is designed to stay out of the way while you work.
+                Instructions, marks, time, and attempts are shown before you begin.
+                The runner stays out of the way while you work.
             </p>
         </div>
         <div class="expect-grid">
             <article class="expect-item">
                 <p class="expect-label">The exam</p>
-                <h3>Ten focused questions.</h3>
-                <p>Core Java and object-oriented concepts, one clear question at a time. Every question counts.</p>
+                <h3>Papers for your class.</h3>
+                <p>Mathematics, English, Science, Social Science, languages, and stream subjects for senior classes.</p>
             </article>
             <article class="expect-item">
                 <p class="expect-label">The attempt</p>
-                <h3>One honest attempt.</h3>
-                <p>Take your time and review before you submit. Answers cannot be changed after the exam is submitted.</p>
+                <h3>Rules before you start.</h3>
+                <p>Duration, attempts, pass mark, and negative marking are set by your teacher for each paper.</p>
             </article>
             <article class="expect-item">
                 <p class="expect-label">The result</p>
@@ -107,7 +107,7 @@
             <div class="cta-copy">
                 <p class="eyebrow eyebrow--light">Ready when you are</p>
                 <h2 class="cta-title" id="cta-title">One attempt.<br>A clear result.</h2>
-                <p>Sign in, answer all ten questions, and get your score straight away.</p>
+                <p>Register with your class, choose a subject paper, and get a clear score report.</p>
             </div>
             <div class="cta-actions">
                 <c:choose>

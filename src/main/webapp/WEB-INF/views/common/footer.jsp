@@ -9,7 +9,7 @@
                         <span class="brand-mark brand-mark--small" aria-hidden="true">E</span>
                         <div>
                             <p class="footer-name">ExamPortal</p>
-                            <p class="footer-copy">Focused assessment for Java and object-oriented programming.</p>
+                            <p class="footer-copy">Grade-wise exams for Classes 1–12, with clear subject papers and result reports.</p>
                         </div>
                     </div>
                     <p class="footer-meta">Administrator workspace</p>
@@ -25,7 +25,7 @@
                     <span class="brand-mark brand-mark--small" aria-hidden="true">E</span>
                     <div>
                         <p class="footer-name">ExamPortal</p>
-                        <p class="footer-copy">Focused assessment for Java and object-oriented programming.</p>
+                        <p class="footer-copy">Grade-wise exams for Classes 1–12, with clear subject papers and result reports.</p>
                     </div>
                 </div>
                 <p class="footer-meta">One attempt. Instant feedback. A clear review.</p>

@@ -18,7 +18,7 @@ public class ExamDAO {
     private static final String SELECT_COLUMNS =
             "SELECT e.id, e.title, e.instructions, e.grade_id, e.subject_id, e.duration_minutes, "
             + "e.max_attempts, e.pass_percent, e.negative_marking, e.shuffle_questions, e.shuffle_options, "
-            + "e.result_mode, e.status, e.starts_at, e.ends_at, e.created_by, g.label AS grade_label, s.name AS subject_name, "
+            + "e.result_mode, e.status, e.starts_at, e.ends_at, e.created_by, g.label AS grade_label, s.name AS subject_name, s.slug AS subject_slug, "
             + "COALESCE(eq.question_count, 0) AS question_count, COALESCE(eq.max_marks, 0) AS max_marks FROM exams e "
             + "JOIN grades g ON g.id = e.grade_id JOIN subjects s ON s.id = e.subject_id "
             + "LEFT JOIN (SELECT exam_id, COUNT(*) AS question_count, SUM(marks) AS max_marks FROM exam_questions GROUP BY exam_id) eq ON eq.exam_id = e.id ";
@@ -222,6 +222,7 @@ public class ExamDAO {
         exam.setCreatedBy(resultSet.wasNull() ? null : createdBy);
         exam.setGradeLabel(resultSet.getString("grade_label"));
         exam.setSubjectName(resultSet.getString("subject_name"));
+        exam.setSubjectSlug(resultSet.getString("subject_slug"));
         exam.setQuestionCount(resultSet.getInt("question_count"));
         exam.setMaxMarks(resultSet.getDouble("max_marks"));
         return exam;

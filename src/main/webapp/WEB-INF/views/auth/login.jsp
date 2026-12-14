@@ -8,18 +8,18 @@
     <div class="auth-layout">
         <aside class="auth-brand" aria-label="About the exam">
             <div class="auth-brand-inner">
-                <p class="eyebrow eyebrow--light">ExamPortal · Java &amp; OOP</p>
+                <p class="eyebrow eyebrow--light">ExamPortal · Classes 1–12</p>
                 <h2 class="auth-brand-title">Good exams<br>feel simple.</h2>
                 <p class="auth-brand-copy">
-                    A calm, focused place to show what you know. No timers, no hidden steps,
-                    and a result you can review properly.
+                    A calm, focused place to show what you know in your class and subject,
+                    with a result you can review properly.
                 </p>
                 <ul class="auth-points">
-                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Ten questions on Java and OOP</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Grade-wise subject papers</li>
                     <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>One question at a time, at your pace</li>
-                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Instant score and answer review</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Score, explanations, and topic feedback</li>
                 </ul>
-                <p class="auth-brand-note">One account. One attempt.</p>
+                <p class="auth-brand-note">Your class. Your subject. Your attempt.</p>
             </div>
         </aside>
 

@@ -22,7 +22,7 @@
         });
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
-            meta.setAttribute("content", isDark ? "#0c111b" : "#f7f4ee");
+            meta.setAttribute("content", isDark ? "#0a1713" : "#eef3ef");
         }
     }
 

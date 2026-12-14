@@ -81,7 +81,7 @@
             <c:otherwise>
                 <div class="student-grid">
                     <c:forEach items="${exams}" var="exam">
-                        <article class="panel exam-catalogue-card">
+                        <article class="panel exam-catalogue-card subject-card subject-card--${exam.subjectSlug}">
                             <p class="eyebrow"><c:out value="${exam.subjectName}"/> · <c:out value="${exam.gradeLabel}"/></p>
                             <h3 class="panel-title"><c:out value="${exam.title}"/></h3>
                             <c:if test="${not empty exam.instructions}"><p class="panel-footnote"><c:out value="${exam.instructions}"/></p></c:if>
