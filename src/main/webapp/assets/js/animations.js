@@ -265,4 +265,89 @@
         render();
         updateRing();
     }
+
+    /* ---------------- accent colour picker ---------------- */
+    var accentBtns = document.querySelectorAll("[data-accent-btn]");
+    function syncAccentButtons() {
+        var current = document.documentElement.getAttribute("data-accent") || "emerald";
+        accentBtns.forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b.getAttribute("data-accent-btn") === current));
+        });
+    }
+    accentBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var name = btn.getAttribute("data-accent-btn");
+            var rootEl = document.documentElement;
+            rootEl.classList.add("accent-switching");
+            rootEl.setAttribute("data-accent", name);
+            try { window.localStorage.setItem("exam-accent", name); } catch (e) { /* private mode */ }
+            syncAccentButtons();
+            window.setTimeout(function () { rootEl.classList.remove("accent-switching"); }, 650);
+        });
+    });
+    syncAccentButtons();
+
+    /* ---------------- scroll progress + back-to-top ---------------- */
+    var progressBar = document.createElement("div");
+    progressBar.className = "scroll-progress";
+    progressBar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(progressBar);
+
+    var toTop = document.createElement("button");
+    toTop.type = "button";
+    toTop.className = "to-top";
+    toTop.setAttribute("aria-label", "Back to top");
+    toTop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    document.body.appendChild(toTop);
+    toTop.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    function onScrollProgress() {
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+        progressBar.style.width = pct + "%";
+        toTop.classList.toggle("is-visible", window.scrollY > 600);
+    }
+    window.addEventListener("scroll", onScrollProgress, { passive: true });
+    onScrollProgress();
+
+    /* ---------------- hero cursor glow ---------------- */
+    var hero = document.querySelector(".home-hero");
+    if (hero && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        var glow = document.createElement("div");
+        glow.className = "cursor-glow";
+        glow.setAttribute("aria-hidden", "true");
+        hero.appendChild(glow);
+        var gx = 0, gy = 0, tx = 0, ty = 0, glowRaf = null;
+        function glowLoop() {
+            gx += (tx - gx) * 0.12;
+            gy += (ty - gy) * 0.12;
+            glow.style.left = gx + "px";
+            glow.style.top = gy + "px";
+            if (Math.abs(tx - gx) > 0.5 || Math.abs(ty - gy) > 0.5) {
+                glowRaf = window.requestAnimationFrame(glowLoop);
+            } else {
+                glowRaf = null;
+            }
+        }
+        hero.addEventListener("pointermove", function (e) {
+            var r = hero.getBoundingClientRect();
+            tx = e.clientX - r.left;
+            ty = e.clientY - r.top;
+            if (!glowRaf) { glowRaf = window.requestAnimationFrame(glowLoop); }
+        });
+    }
+
+    /* ---------------- exam timer urgency ---------------- */
+    var timerChip = document.querySelector("[data-exam-timer]");
+    var timerLabel = document.querySelector("[data-exam-timer-label]");
+    if (timerChip && timerLabel) {
+        window.setInterval(function () {
+            var m = /(\d+):(\d{2})/.exec(timerLabel.textContent || "");
+            if (m && (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) <= 120) {
+                timerChip.classList.add("is-urgent");
+            }
+        }, 1000);
+    }
 })();

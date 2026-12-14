@@ -18,4 +18,13 @@
     }
 
     root.setAttribute("data-theme", theme);
+
+    var accent = "emerald";
+    try {
+        var storedAccent = window.localStorage.getItem("exam-accent");
+        if (storedAccent) { accent = storedAccent; }
+    } catch (error) {
+        /* Storage can be unavailable in private modes. */
+    }
+    root.setAttribute("data-accent", accent);
 })();

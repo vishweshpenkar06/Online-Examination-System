@@ -36,6 +36,13 @@
         <c:choose>
             <c:when test="${authPage}">
                 <div class="header-tools header-tools--auth">
+                    <div class="accent-picker" role="group" aria-label="Accent colour">
+                        <button class="accent-swatch" type="button" data-accent-btn="emerald" aria-pressed="true" aria-label="Emerald accent" title="Emerald"></button>
+                        <button class="accent-swatch" type="button" data-accent-btn="ocean" aria-pressed="false" aria-label="Ocean accent" title="Ocean"></button>
+                        <button class="accent-swatch" type="button" data-accent-btn="violet" aria-pressed="false" aria-label="Violet accent" title="Violet"></button>
+                        <button class="accent-swatch" type="button" data-accent-btn="sunset" aria-pressed="false" aria-label="Sunset accent" title="Sunset"></button>
+                        <button class="accent-swatch" type="button" data-accent-btn="rose" aria-pressed="false" aria-label="Rose accent" title="Rose"></button>
+                    </div>
                     <a class="text-link text-link--quiet" href="${ctx}/">
                         <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>
                         <span>Back to home</span>
@@ -49,6 +56,13 @@
             </c:when>
             <c:otherwise>
                 <div class="header-tools">
+                    <div class="accent-picker" role="group" aria-label="Accent colour">
+                        <button class="accent-swatch" type="button" data-accent-btn="emerald" aria-pressed="true" aria-label="Emerald accent" title="Emerald"></button>
+                        <button class="accent-swatch" type="button" data-accent-btn="ocean" aria-pressed="false" aria-label="Ocean accent" title="Ocean"></button>
+                        <button class="accent-swatch" type="button" data-accent-btn="violet" aria-pressed="false" aria-label="Violet accent" title="Violet"></button>
+                        <button class="accent-swatch" type="button" data-accent-btn="sunset" aria-pressed="false" aria-label="Sunset accent" title="Sunset"></button>
+                        <button class="accent-swatch" type="button" data-accent-btn="rose" aria-pressed="false" aria-label="Rose accent" title="Rose"></button>
+                    </div>
                     <button class="icon-btn theme-toggle" type="button" data-theme-toggle
                             aria-label="Switch to dark theme" aria-pressed="false">
                         <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
