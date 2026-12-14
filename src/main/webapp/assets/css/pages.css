@@ -3145,6 +3145,71 @@ body {
     border-top: 4px solid var(--color-cobalt);
 }
 
+body:has(.home-page) .site-main {
+    padding-top: 0.75rem;
+}
+
+.home-hero {
+    padding-top: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.eyebrow {
+    letter-spacing: 0.1em;
+}
+
+.hero-subjects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 1.1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hero-subjects li {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-ink-soft);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.hero-subjects li::before {
+    content: "";
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+    background: var(--color-cobalt);
+}
+
+.stat-value,
+.summary-list dd,
+.result-summary-grid strong {
+    font-family: var(--font-sans);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+}
+
+.option {
+    transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.option:hover {
+    transform: translateX(2px);
+}
+
+.auth-brand::after {
+    display: none;
+}
+
 .exam-step.is-flagged {
     border-color: var(--color-amber);
 }

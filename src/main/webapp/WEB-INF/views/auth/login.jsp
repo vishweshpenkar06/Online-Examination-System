@@ -9,7 +9,7 @@
         <aside class="auth-brand" aria-label="About the exam">
             <div class="auth-brand-inner">
                 <p class="eyebrow eyebrow--light">ExamPortal · Classes 1–12</p>
-                <h2 class="auth-brand-title">Good exams<br>feel simple.</h2>
+                <p class="auth-brand-title">Good exams<br>feel simple.</p>
                 <p class="auth-brand-copy">
                     A calm, focused place to show what you know in your class and subject,
                     with a result you can review properly.

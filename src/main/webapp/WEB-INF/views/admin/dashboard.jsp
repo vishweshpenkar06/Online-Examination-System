@@ -22,14 +22,14 @@
     <article class="stat-card">
         <p class="stat-label">Questions in bank</p>
         <p class="stat-value">${questionCount}</p>
-        <p class="stat-note">Every question is used in the exam.</p>
+        <p class="stat-note">Published questions feed grade-wise exam papers.</p>
         <a class="text-link text-link--small" href="${ctx}/admin/questions">Manage question bank <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </article>
     <article class="stat-card">
         <p class="stat-label">Registered students</p>
         <p class="stat-value">${studentCount}</p>
         <p class="stat-note">Students can register from the public site.</p>
-        <a class="text-link text-link--small" href="${ctx}/">View public site <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <a class="text-link text-link--small" href="${ctx}/admin/users">Manage users <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </article>
     <article class="stat-card stat-card--accent">
         <p class="stat-label">Exam papers</p>

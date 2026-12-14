@@ -40,6 +40,9 @@
                 <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Subject papers</li>
                 <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Topic-wise feedback</li>
             </ul>
+            <ul class="hero-subjects" aria-label="Popular subjects">
+                <li>Mathematics</li><li>English</li><li>Science</li><li>Social Science</li><li>Computer Science</li>
+            </ul>
         </div>
 
         <div class="hero-visual" aria-hidden="true">
@@ -50,12 +53,12 @@
                     <span class="preview-count">03 / 10</span>
                 </div>
                 <div class="preview-progress"><span></span></div>
-                <p class="preview-question">Which collection keeps the order in which items were added?</p>
+                <p class="preview-question">Which gas do plants take in for photosynthesis?</p>
                 <ul class="preview-options">
-                    <li class="is-selected"><span class="option-key">A</span>ArrayList</li>
-                    <li><span class="option-key">B</span>HashSet</li>
-                    <li><span class="option-key">C</span>TreeMap</li>
-                    <li><span class="option-key">D</span>PriorityQueue</li>
+                    <li><span class="option-key">A</span>Oxygen</li>
+                    <li class="is-selected"><span class="option-key">B</span>Carbon dioxide</li>
+                    <li><span class="option-key">C</span>Nitrogen</li>
+                    <li><span class="option-key">D</span>Hydrogen</li>
                 </ul>
                 <div class="preview-footer">
                     <span>3 of 10 answered</span>
@@ -106,7 +109,7 @@
         <div class="cta-panel">
             <div class="cta-copy">
                 <p class="eyebrow eyebrow--light">Ready when you are</p>
-                <h2 class="cta-title" id="cta-title">One attempt.<br>A clear result.</h2>
+                <h2 class="cta-title" id="cta-title">Your pace.<br>A clear result.</h2>
                 <p>Register with your class, choose a subject paper, and get a clear score report.</p>
             </div>
             <div class="cta-actions">

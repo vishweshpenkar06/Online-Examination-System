@@ -9,7 +9,7 @@
         <aside class="auth-brand" aria-label="About the exam">
             <div class="auth-brand-inner">
                 <p class="eyebrow eyebrow--light">ExamPortal · Classes 1–12</p>
-                <h2 class="auth-brand-title">Start with<br>a clear head.</h2>
+                <p class="auth-brand-title">Start with<br>a clear head.</p>
                 <p class="auth-brand-copy">
                     Create your student account with your class, take a subject paper,
                     and see exactly how you did.
