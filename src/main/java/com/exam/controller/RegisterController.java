@@ -1,6 +1,7 @@
 package com.exam.controller;
 
 import com.exam.service.AuthService;
+import com.exam.service.TaxonomyService;
 import com.exam.service.ValidationException;
 import com.exam.util.SessionKeys;
 import com.exam.util.ValidationUtil;
@@ -17,6 +18,7 @@ import java.io.IOException;
 public class RegisterController extends HttpServlet {
 
     private final AuthService authService = new AuthService();
+    private final TaxonomyService taxonomyService = new TaxonomyService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -25,6 +27,7 @@ public class RegisterController extends HttpServlet {
             redirectToDashboard(request, response);
             return;
         }
+        request.setAttribute("grades", taxonomyService.grades());
         request.getRequestDispatcher("/WEB-INF/views/auth/register.jsp").forward(request, response);
     }
 
@@ -40,15 +43,30 @@ public class RegisterController extends HttpServlet {
         String email = request.getParameter("email");
         String password = request.getParameter("password");
         String confirmPassword = request.getParameter("confirmPassword");
+        Integer gradeId = parseNullableInt(request.getParameter("gradeId"));
 
         try {
-            authService.register(name, email, password, confirmPassword);
+            authService.register(name, email, password, confirmPassword, gradeId);
             response.sendRedirect(request.getContextPath() + "/login?status=registered");
         } catch (ValidationException e) {
             request.setAttribute("errors", e.getErrors());
             request.setAttribute("name", ValidationUtil.trim(name));
             request.setAttribute("email", ValidationUtil.trim(email));
+            request.setAttribute("gradeId", gradeId);
+            request.setAttribute("grades", taxonomyService.grades());
             request.getRequestDispatcher("/WEB-INF/views/auth/register.jsp").forward(request, response);
+        }
+    }
+
+    private Integer parseNullableInt(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            int parsed = Integer.parseInt(value);
+            return parsed > 0 ? parsed : null;
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 

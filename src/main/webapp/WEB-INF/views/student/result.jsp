@@ -10,7 +10,7 @@
         <div class="result-head-copy">
             <p class="eyebrow">Exam result</p>
             <h1 class="result-title">Here is how you did.</h1>
-            <p class="result-lede">Submitted <fmt:formatDate value="${result.submittedAt}" pattern="dd MMM yyyy, HH:mm"/> · Java &amp; OOP</p>
+            <p class="result-lede">Submitted <fmt:formatDate value="${result.submittedAt}" pattern="dd MMM yyyy, HH:mm"/> · <c:out value="${not empty exam.gradeLabel ? exam.gradeLabel : result.gradeLabel}"/> · <c:out value="${not empty exam.subjectName ? exam.subjectName : result.subjectName}"/> · Attempt ${result.attemptNo}</p>
         </div>
         <div class="result-head-actions">
             <button class="btn btn-ghost" type="button" data-print>
@@ -24,19 +24,46 @@
     <section class="result-score-panel" aria-label="Final score">
         <div class="result-score-copy">
             <p class="eyebrow eyebrow--light">Final score</p>
-            <p class="result-big">${result.score}<span>/ ${result.total}</span></p>
-            <p class="result-percent">${result.percentage}% correct</p>
+            <p class="result-big"><fmt:formatNumber value="${result.score}" maxFractionDigits="2"/><span>/ <fmt:formatNumber value="${result.maxMarks}" maxFractionDigits="2"/></span></p>
+            <p class="result-percent">${result.percentage}% · ${result.passed ? 'Passed' : 'Not passed yet'}</p>
         </div>
         <div class="score-ring score-ring--result" data-score-ring="${result.percentage}" aria-label="${result.percentage} percent">
             <span>${result.percentage}</span><small>%</small>
         </div>
         <div class="result-summary-grid">
-            <div><span>Correct</span><strong>${result.score}</strong></div>
-            <div><span>Incorrect</span><strong>${result.total - result.score}</strong></div>
+            <div><span>Correct</span><strong>${correctCount}</strong></div>
+            <div><span>Incorrect</span><strong>${incorrectCount}</strong></div>
             <div><span>Questions</span><strong>${result.total}</strong></div>
         </div>
     </section>
 
+    <c:set var="showReview" value="${empty exam or exam.resultMode == 'IMMEDIATE'}"/>
+    <c:if test="${not empty topicStats}">
+        <section class="panel result-topic-panel" aria-labelledby="topic-title">
+            <p class="eyebrow">Topic performance</p>
+            <h2 class="panel-title" id="topic-title">Where to revise next</h2>
+            <ul class="check-list">
+                <c:forEach items="${topicStats}" var="topic">
+                    <li class="${topic.percent >= 50 ? 'is-done' : 'is-todo'}">
+                        <svg class="icon" aria-hidden="true"><use href="${topic.percent >= 50 ? '#i-check-circle' : '#i-info'}"/></svg>
+                        <span><c:out value="${topic.name}"/> — ${topic.correct}/${topic.total} (${topic.percent}%)</span>
+                    </li>
+                </c:forEach>
+            </ul>
+        </section>
+    </c:if>
+
+    <c:choose>
+        <c:when test="${not showReview}">
+            <div class="panel result-topic-panel">
+                <div class="empty-state">
+                    <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+                    <h2>Answer review is not available</h2>
+                    <p>This exam shows ${exam.resultMode == 'SCORE_ONLY' ? 'score only' : 'a hidden result'} for now.</p>
+                </div>
+            </div>
+        </c:when>
+        <c:otherwise>
     <div class="result-toolbar">
         <div>
             <p class="eyebrow">Answer review</p>
@@ -47,10 +74,10 @@
                 All <span>${fn:length(answers)}</span>
             </button>
             <button class="filter-chip" type="button" data-result-filter="correct" aria-pressed="false">
-                Correct <span>${result.score}</span>
+                Correct <span>${correctCount}</span>
             </button>
             <button class="filter-chip" type="button" data-result-filter="incorrect" aria-pressed="false">
-                Incorrect <span>${result.total - result.score}</span>
+                Incorrect <span>${incorrectCount}</span>
             </button>
         </div>
     </div>
@@ -146,6 +173,10 @@
                                 </c:if>
                             </li>
                         </ul>
+                        <p class="panel-footnote"><c:out value="${not empty answer.subjectName ? answer.subjectName : 'General'}"/> · <c:out value="${not empty answer.topicName ? answer.topicName : 'General'}"/> · Marks awarded <fmt:formatNumber value="${answer.marksAwarded}" maxFractionDigits="2"/> / <fmt:formatNumber value="${answer.questionMarks}" maxFractionDigits="2"/></p>
+                        <c:if test="${not empty answer.explanation}">
+                            <p class="review-note">Explanation: <c:out value="${answer.explanation}"/></p>
+                        </c:if>
                     </article>
                 </c:forEach>
             </div>
@@ -155,6 +186,8 @@
                 <h2>No answers in this filter</h2>
                 <p>Try another filter to see the rest of your review.</p>
             </div>
+        </c:otherwise>
+    </c:choose>
         </c:otherwise>
     </c:choose>
 </div>

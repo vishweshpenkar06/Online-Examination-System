@@ -2906,7 +2906,16 @@
         color: #111111;
     }
 
-    .result-page {
+.meta-chip.is-low {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+}
+
+.result-topic-panel {
+    margin-top: 1rem;
+}
+
+.result-page {
         padding: 0;
     }
 

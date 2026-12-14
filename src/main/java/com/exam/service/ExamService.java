@@ -92,10 +92,49 @@ public class ExamService {
             if (exam.isShuffleQuestions()) {
                 Collections.shuffle(questions);
             }
+            if (exam.isShuffleOptions()) {
+                questions = shuffleOptions(questions);
+            }
             return questions;
         } catch (SQLException e) {
             throw new DataAccessException("Could not load exam questions", e);
         }
+    }
+
+    static List<Question> shuffleOptions(List<Question> questions) {
+        List<Question> shuffled = new ArrayList<>();
+        String[] keys = {"A", "B", "C", "D"};
+        for (Question source : questions) {
+            List<String> options = new ArrayList<>(List.of(source.getOptionA(), source.getOptionB(), source.getOptionC(), source.getOptionD()));
+            String correctText = switch (source.getCorrectOption()) {
+                case "A" -> source.getOptionA();
+                case "B" -> source.getOptionB();
+                case "C" -> source.getOptionC();
+                case "D" -> source.getOptionD();
+                default -> source.getOptionA();
+            };
+            Collections.shuffle(options);
+            Question copy = new Question();
+            copy.setId(source.getId());
+            copy.setQuestionText(source.getQuestionText());
+            copy.setOptionA(options.get(0));
+            copy.setOptionB(options.get(1));
+            copy.setOptionC(options.get(2));
+            copy.setOptionD(options.get(3));
+            copy.setCorrectOption(keys[options.indexOf(correctText)]);
+            copy.setGradeId(source.getGradeId());
+            copy.setSubjectId(source.getSubjectId());
+            copy.setTopicId(source.getTopicId());
+            copy.setDifficulty(source.getDifficulty());
+            copy.setMarks(source.getMarks());
+            copy.setExplanation(source.getExplanation());
+            copy.setStatus(source.getStatus());
+            copy.setGradeLabel(source.getGradeLabel());
+            copy.setSubjectName(source.getSubjectName());
+            copy.setTopicName(source.getTopicName());
+            shuffled.add(copy);
+        }
+        return shuffled;
     }
 
     public int attemptsUsed(int studentId, int examId) {

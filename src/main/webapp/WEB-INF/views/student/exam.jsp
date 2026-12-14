@@ -7,14 +7,23 @@
 <div class="exam-page page-width">
     <div class="exam-head">
         <div class="exam-head-copy">
-            <p class="eyebrow">Java &amp; OOP · Online exam</p>
-            <h1 class="exam-title">Final assessment</h1>
-            <p class="exam-lede">Answer one question at a time. You can move back and forth until you submit.</p>
+            <p class="eyebrow"><c:out value="${not empty exam.gradeLabel ? exam.gradeLabel : 'Online exam'}"/> · <c:out value="${not empty exam.subjectName ? exam.subjectName : 'Exam'}"/></p>
+            <h1 class="exam-title"><c:out value="${not empty exam.title ? exam.title : 'Final assessment'}"/></h1>
+            <p class="exam-lede"><c:out value="${not empty exam.instructions ? exam.instructions : 'Answer one question at a time. You can move back and forth until you submit.'}"/></p>
         </div>
         <div class="exam-head-meta">
-            <span class="meta-chip"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>${fn:length(questions)} questions</span>
-            <span class="meta-chip"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>No time limit</span>
-            <span class="meta-chip"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>One attempt</span>
+            <span class="meta-chip"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>${fn:length(questions)} questions · ${exam.maxMarks} marks</span>
+            <c:choose>
+                <c:when test="${not empty exam and exam.durationMinutes != null}">
+                    <span class="meta-chip" data-exam-timer="${exam.durationMinutes * 60}" aria-live="polite"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-exam-timer-label>${exam.durationMinutes}:00 remaining</span></span>
+                </c:when>
+                <c:otherwise>
+                    <span class="meta-chip"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>No time limit</span>
+                </c:otherwise>
+            </c:choose>
+            <span class="meta-chip"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>${empty exam ? 'One attempt' : exam.maxAttempts} attempt${empty exam or exam.maxAttempts == 1 ? '' : 's'} allowed</span>
+            <c:if test="${not empty exam and exam.negativeMarking > 0}"><span class="meta-chip">Negative marking -${exam.negativeMarking}</span></c:if>
+            <c:if test="${not empty exam and exam.passPercent > 0}"><span class="meta-chip">Pass ${exam.passPercent}%</span></c:if>
         </div>
     </div>
 
@@ -120,7 +129,7 @@
                             <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
                         </button>
                     </div>
-                    <p class="exam-review-note">Unanswered questions are marked incorrect. The exam can be submitted only once.</p>
+                    <p class="exam-review-note">Unanswered questions score 0. Wrong answers use this exam’s negative marking where set.</p>
                 </section>
             </div>
 
@@ -151,7 +160,7 @@
         </div>
 
         <div class="exam-nojs-submit">
-            <p>Review all ${fn:length(questions)} questions, then submit. The exam can be submitted only once.</p>
+            <p>Review all ${fn:length(questions)} questions, then submit.</p>
             <button class="btn btn-primary btn-lg" type="submit">Submit exam</button>
         </div>
     </form>

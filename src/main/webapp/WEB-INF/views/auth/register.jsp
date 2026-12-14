@@ -57,6 +57,20 @@
                     </div>
 
                     <div class="field">
+                        <label class="form-label" for="gradeId">Class</label>
+                        <select class="form-control ${not empty errors.gradeId ? 'is-invalid' : ''}" id="gradeId" name="gradeId" required
+                                aria-describedby="gradeId-error" aria-invalid="${not empty errors.gradeId}">
+                            <option value="">Choose your class</option>
+                            <c:forEach items="${grades}" var="grade">
+                                <option value="${grade.id}" ${requestScope.gradeId == grade.id ? 'selected' : ''}><c:out value="${grade.label}"/> · <c:out value="${grade.stage}"/></option>
+                            </c:forEach>
+                        </select>
+                        <c:if test="${not empty errors.gradeId}">
+                            <p class="field-error" id="gradeId-error"><c:out value="${errors.gradeId}"/></p>
+                        </c:if>
+                    </div>
+
+                    <div class="field">
                         <label class="form-label" for="password">Password</label>
                         <div class="input-wrap">
                             <input class="form-control ${not empty errors.password ? 'is-invalid' : ''}" type="password"

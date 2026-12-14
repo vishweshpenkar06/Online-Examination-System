@@ -270,5 +270,26 @@
         });
     });
 
+    var timer = document.querySelector("[data-exam-timer]");
+    var timerLabel = timer ? timer.querySelector("[data-exam-timer-label]") : null;
+    if (timer && timerLabel) {
+        var secondsLeft = parseInt(timer.getAttribute("data-exam-timer"), 10);
+        if (Number.isFinite(secondsLeft) && secondsLeft > 0) {
+            var updateTimer = function () {
+                var minutes = Math.floor(secondsLeft / 60);
+                var seconds = secondsLeft % 60;
+                timerLabel.textContent = minutes + ":" + String(seconds).padStart(2, "0") + " remaining";
+                timer.classList.toggle("is-low", secondsLeft <= 60);
+                if (secondsLeft <= 0) {
+                    window.clearInterval(timerId);
+                    openSubmitDialog();
+                }
+                secondsLeft -= 1;
+            };
+            var timerId = window.setInterval(updateTimer, 1000);
+            updateTimer();
+        }
+    }
+
     showStep(0, false);
 })();

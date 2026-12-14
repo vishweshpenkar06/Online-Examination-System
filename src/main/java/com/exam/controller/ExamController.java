@@ -22,21 +22,24 @@ public class ExamController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         HttpSession session = request.getSession();
-        int studentId = (int) session.getAttribute(SessionKeys.USER_ID);
-
-        if (examService.hasAttempted(studentId)) {
-            response.sendRedirect(request.getContextPath() + "/student/result");
+        String examId = request.getParameter("examId");
+        if (examId != null && !examId.isBlank()) {
+            response.sendRedirect(request.getContextPath() + "/student/exam/start?examId=" + examId);
             return;
         }
 
-        List<Question> questions = examService.getQuestions();
-        if (questions.isEmpty()) {
-            response.sendRedirect(request.getContextPath() + "/student/dashboard?status=noQuestions");
-            return;
+        Object questionsObj = session.getAttribute(SessionKeys.EXAM_QUESTIONS);
+        Object examIdObj = session.getAttribute(SessionKeys.EXAM_ID);
+        if (questionsObj instanceof List<?> list && !list.isEmpty() && examIdObj instanceof Integer id) {
+            if (examService.findExam(id).isPresent()) {
+                request.setAttribute("exam", examService.findExam(id).orElseThrow());
+                request.setAttribute("questions", list);
+                request.setAttribute("startedAtMillis", session.getAttribute(SessionKeys.EXAM_STARTED_AT));
+                request.getRequestDispatcher("/WEB-INF/views/student/exam.jsp").forward(request, response);
+                return;
+            }
         }
 
-        session.setAttribute(SessionKeys.EXAM_QUESTIONS, questions);
-        request.setAttribute("questions", questions);
-        request.getRequestDispatcher("/WEB-INF/views/student/exam.jsp").forward(request, response);
+        response.sendRedirect(request.getContextPath() + "/student/dashboard?status=chooseExam");
     }
 }

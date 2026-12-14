@@ -1,5 +1,6 @@
 package com.exam.controller;
 
+import com.exam.model.Exam;
 import com.exam.model.Question;
 import com.exam.service.AlreadyAttemptedException;
 import com.exam.service.ExamService;
@@ -11,9 +12,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @WebServlet("/student/exam/submit")
 public class ExamSubmitController extends HttpServlet {
@@ -26,9 +29,11 @@ public class ExamSubmitController extends HttpServlet {
         HttpSession session = request.getSession();
         int studentId = (int) session.getAttribute(SessionKeys.USER_ID);
         List<Question> questions = (List<Question>) session.getAttribute(SessionKeys.EXAM_QUESTIONS);
+        Object examIdObj = session.getAttribute(SessionKeys.EXAM_ID);
+        Object startedObj = session.getAttribute(SessionKeys.EXAM_STARTED_AT);
 
         if (questions == null || questions.isEmpty()) {
-            response.sendRedirect(request.getContextPath() + "/student/exam");
+            response.sendRedirect(request.getContextPath() + "/student/dashboard?status=chooseExam");
             return;
         }
 
@@ -38,14 +43,38 @@ public class ExamSubmitController extends HttpServlet {
         }
 
         try {
-            examService.submit(studentId, questions, selections);
-        } catch (AlreadyAttemptedException e) {
-            session.removeAttribute(SessionKeys.EXAM_QUESTIONS);
-            response.sendRedirect(request.getContextPath() + "/student/result");
-            return;
-        }
+            if (examIdObj instanceof Integer examId) {
+                Optional<Exam> exam = examService.findExam(examId);
+                if (exam.isEmpty()) {
+                    response.sendRedirect(request.getContextPath() + "/student/dashboard?status=noExam");
+                    return;
+                }
+                long startedAtMillis = startedObj instanceof Long value ? value : System.currentTimeMillis();
+                int usedSeconds = (int) Math.max(0, (System.currentTimeMillis() - startedAtMillis) / 1000);
+                int resultId = examService.submitExam(
+                        studentId, exam.get(), questions, selections,
+                        new Timestamp(startedAtMillis), usedSeconds);
+                clearExamSession(session);
+                response.sendRedirect(request.getContextPath() + "/student/result?resultId=" + resultId);
+                return;
+            }
 
+            examService.submit(studentId, questions, selections);
+            clearExamSession(session);
+            response.sendRedirect(request.getContextPath() + "/student/result");
+        } catch (AlreadyAttemptedException e) {
+            clearExamSession(session);
+            if (examIdObj instanceof Integer examId) {
+                response.sendRedirect(request.getContextPath() + "/student/result?examId=" + examId);
+            } else {
+                response.sendRedirect(request.getContextPath() + "/student/result");
+            }
+        }
+    }
+
+    private void clearExamSession(HttpSession session) {
         session.removeAttribute(SessionKeys.EXAM_QUESTIONS);
-        response.sendRedirect(request.getContextPath() + "/student/result");
+        session.removeAttribute(SessionKeys.EXAM_ID);
+        session.removeAttribute(SessionKeys.EXAM_STARTED_AT);
     }
 }

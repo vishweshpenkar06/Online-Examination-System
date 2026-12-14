@@ -1,28 +1,72 @@
 package com.exam.controller;
 
+import com.exam.dao.UserDAO;
+import com.exam.model.Exam;
+import com.exam.model.Grade;
+import com.exam.model.Result;
+import com.exam.model.User;
 import com.exam.service.ExamService;
+import com.exam.service.TaxonomyService;
 import com.exam.util.SessionKeys;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
 
 @WebServlet("/student/dashboard")
 public class StudentDashboardController extends HttpServlet {
 
     private final ExamService examService = new ExamService();
+    private final TaxonomyService taxonomyService = new TaxonomyService();
+    private final UserDAO userDAO = new UserDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        int studentId = (int) request.getSession().getAttribute(SessionKeys.USER_ID);
+        HttpSession session = request.getSession();
+        int studentId = (int) session.getAttribute(SessionKeys.USER_ID);
+        Integer gradeId = session.getAttribute(SessionKeys.GRADE_ID) instanceof Integer id ? id : null;
 
-        examService.findResult(studentId).ifPresentOrElse(
-                result -> request.setAttribute("result", result),
-                () -> request.setAttribute("questionCount", examService.questionCount()));
+        if (gradeId == null) {
+            try {
+                Optional<User> user = userDAO.findById(studentId);
+                if (user.isPresent() && user.get().getGradeId() != null) {
+                    gradeId = user.get().getGradeId();
+                    session.setAttribute(SessionKeys.GRADE_ID, gradeId);
+                    request.setAttribute("studentGradeLabel", user.get().getGradeLabel());
+                }
+            } catch (Exception ignored) {
+                // Dashboard can still render catalogue prompts without a grade.
+            }
+        }
+
+        Grade grade = gradeId == null ? null : taxonomyService.gradeById(gradeId).orElse(null);
+        request.setAttribute("studentGrade", grade);
+        if (grade != null) {
+            request.setAttribute("studentGradeLabel", grade.getLabel());
+            List<Exam> exams = examService.publishedExamsForGrade(grade.getId());
+            for (Exam exam : exams) {
+                exam.setAttemptsUsed(examService.attemptsUsed(studentId, exam.getId()));
+                examService.findLatestResult(studentId, exam.getId()).ifPresent(latest -> {
+                    exam.setLatestResultId(latest.getId());
+                    exam.setLatestPercent(latest.getPercentage());
+                });
+            }
+            request.setAttribute("exams", exams);
+            request.setAttribute("subjects", taxonomyService.subjectsForGrade(grade.getId()));
+        }
+
+        List<Result> results = examService.findStudentResults(studentId);
+        request.setAttribute("results", results);
+        request.setAttribute("latestResult", results.isEmpty() ? null : results.get(0));
+        request.setAttribute("result", results.isEmpty() ? null : results.get(0));
+        request.setAttribute("questionCount", examService.questionCount());
 
         request.getRequestDispatcher("/WEB-INF/views/student/dashboard.jsp").forward(request, response);
     }

@@ -3,108 +3,111 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <c:set var="pageTitle" value="Student dashboard" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
-
 <jsp:include page="/WEB-INF/views/common/alerts.jsp"/>
 
 <div class="student-page page-width">
-<div class="page-head">
-    <div class="page-head-copy">
-        <p class="eyebrow">Student workspace</p>
-        <h1 class="page-title">Welcome back, <span class="title-accent"><c:out value="${sessionScope.userName}"/></span>.</h1>
-        <p class="page-lede">Your exam, your pace, and a clear result at the end.</p>
+    <div class="page-head">
+        <div class="page-head-copy">
+            <p class="eyebrow">Student workspace</p>
+            <h1 class="page-title">Welcome back, <span class="title-accent"><c:out value="${sessionScope.userName}"/></span>.</h1>
+            <p class="page-lede">
+                <c:choose>
+                    <c:when test="${not empty studentGradeLabel}">Your exams for <strong><c:out value="${studentGradeLabel}"/></strong>.</c:when>
+                    <c:otherwise>Choose exams for your class from the catalogue below.</c:otherwise>
+                </c:choose>
+            </p>
+        </div>
     </div>
-</div>
 
-<c:choose>
-    <c:when test="${not empty result}">
+    <c:if test="${not empty latestResult}">
         <div class="student-grid">
-            <section class="panel result-hero" aria-labelledby="result-title">
+            <section class="panel result-hero" aria-labelledby="latest-title">
                 <div class="result-hero-copy">
-                    <p class="eyebrow">Exam completed</p>
-                    <h2 class="result-hero-title" id="result-title">You scored ${result.score} out of ${result.total}.</h2>
-                    <p class="result-hero-lede">Your result is saved. Open the full review to see every answer beside the correct one.</p>
-                    <p class="result-date">Submitted <fmt:formatDate value="${result.submittedAt}" pattern="dd MMM yyyy, HH:mm"/></p>
+                    <p class="eyebrow">Latest attempt</p>
+                    <h2 class="result-hero-title" id="latest-title"><c:out value="${not empty latestResult.examTitle ? latestResult.examTitle : 'Exam completed'}"/></h2>
+                    <p class="result-hero-lede">You scored ${latestResult.score} marks. Open the report to review answers and explanations where available.</p>
+                    <p class="result-date">Submitted <fmt:formatDate value="${latestResult.submittedAt}" pattern="dd MMM yyyy, HH:mm"/></p>
                     <div class="result-hero-actions">
-                        <a class="btn btn-primary" href="${ctx}/student/result">
-                            View full result
-                            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-                        </a>
+                        <a class="btn btn-primary" href="${ctx}/student/result?resultId=${latestResult.id}">View result<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
                     </div>
                 </div>
-                <div class="score-ring score-ring--large" data-score-ring="${result.percentage}" aria-label="${result.percentage} percent">
-                    <span>${result.percentage}</span><small>%</small>
+                <div class="score-ring score-ring--large" data-score-ring="${latestResult.percentage}" aria-label="${latestResult.percentage} percent">
+                    <span>${latestResult.percentage}</span><small>%</small>
                 </div>
             </section>
 
-            <aside class="panel result-summary" aria-label="Result summary">
-                <p class="eyebrow">At a glance</p>
-                <h2 class="panel-title">Your attempt</h2>
-                <dl class="summary-list">
-                    <div><dt>Correct</dt><dd>${result.score}</dd></div>
-                    <div><dt>Incorrect</dt><dd>${result.total - result.score}</dd></div>
-                    <div><dt>Total questions</dt><dd>${result.total}</dd></div>
-                </dl>
-                <p class="panel-footnote">Your answers are final. You can return to this result at any time.</p>
-            </aside>
-        </div>
-    </c:when>
-
-    <c:when test="${questionCount == 0}">
-        <div class="panel">
-            <div class="empty-state">
-                <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span>
-                <h2>The exam is being prepared</h2>
-                <p>An administrator needs to add questions before the exam can begin. Check back shortly.</p>
-                <a class="btn btn-ghost" href="${ctx}/student/dashboard">Refresh dashboard</a>
-            </div>
-        </div>
-    </c:when>
-
-    <c:otherwise>
-        <div class="student-grid">
-            <section class="exam-ready" aria-labelledby="exam-ready-title">
-                <p class="eyebrow eyebrow--light">Exam ready</p>
-                <h2 class="exam-ready-title" id="exam-ready-title">Your Java &amp; OOP exam.</h2>
-                <p class="exam-ready-lede">
-                    Ten multiple-choice questions covering core Java and object-oriented concepts.
-                    Take your time, answer every question, and review before you submit.
-                </p>
-                <div class="exam-meta-grid">
-                    <div><span class="meta-label">Questions</span><strong>${questionCount}</strong></div>
-                    <div><span class="meta-label">Time limit</span><strong>None</strong></div>
-                    <div><span class="meta-label">Attempts</span><strong>One</strong></div>
-                </div>
-                <div class="exam-ready-foot">
-                    <a class="btn btn-light btn-lg" href="${ctx}/student/exam">
-                        Begin exam
-                        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-                    </a>
-                    <p>You will review your answers before submitting.</p>
-                </div>
-            </section>
-
-            <aside class="panel" aria-labelledby="before-title">
-                <p class="eyebrow">Before you begin</p>
-                <h2 class="panel-title" id="before-title">Three things to know.</h2>
-                <ul class="plain-list">
-                    <li>
-                        <span class="plain-list-icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-                        <div><strong>Answer all ten questions.</strong><p>Unanswered questions are marked incorrect.</p></div>
-                    </li>
-                    <li>
-                        <span class="plain-list-icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-                        <div><strong>Review before you submit.</strong><p>The question map shows what still needs an answer.</p></div>
-                    </li>
-                    <li>
-                        <span class="plain-list-icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-                        <div><strong>Submit once.</strong><p>Your answers cannot be changed after submission.</p></div>
-                    </li>
+            <aside class="panel" aria-labelledby="history-title">
+                <p class="eyebrow">Attempt history</p>
+                <h2 class="panel-title" id="history-title">Recent results</h2>
+                <ul class="recent-list">
+                    <c:forEach items="${results}" var="item" end="4">
+                        <li>
+                            <div class="recent-copy">
+                                <p><c:out value="${not empty item.examTitle ? item.examTitle : 'Exam'}"/></p>
+                                <span>Attempt ${item.attemptNo} · ${item.percentage}% · <fmt:formatDate value="${item.submittedAt}" pattern="dd MMM yyyy"/></span>
+                            </div>
+                            <a class="text-link text-link--small" href="${ctx}/student/result?resultId=${item.id}">Open</a>
+                        </li>
+                    </c:forEach>
                 </ul>
             </aside>
         </div>
-    </c:otherwise>
-</c:choose>
+    </c:if>
 
+    <section aria-labelledby="catalogue-title">
+        <div class="panel-head">
+            <div>
+                <p class="eyebrow">Exam catalogue</p>
+                <h2 class="panel-title" id="catalogue-title">Available for your class</h2>
+            </div>
+        </div>
+
+        <c:choose>
+            <c:when test="${empty studentGrade}">
+                <div class="panel"><div class="empty-state">
+                    <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-book"/></svg></span>
+                    <h2>Class not set</h2>
+                    <p>This account does not have a class yet. Register a student account with a class, or ask an administrator to update the catalogue.</p>
+                </div></div>
+            </c:when>
+            <c:when test="${empty exams}">
+                <div class="panel"><div class="empty-state">
+                    <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span>
+                    <h2>No published exams yet</h2>
+                    <p>Your administrator has not published an exam for ${studentGradeLabel} yet. Check back soon.</p>
+                    <a class="btn btn-ghost" href="${ctx}/student/dashboard">Refresh</a>
+                </div></div>
+            </c:when>
+            <c:otherwise>
+                <div class="student-grid">
+                    <c:forEach items="${exams}" var="exam">
+                        <article class="panel exam-catalogue-card">
+                            <p class="eyebrow"><c:out value="${exam.subjectName}"/> · <c:out value="${exam.gradeLabel}"/></p>
+                            <h3 class="panel-title"><c:out value="${exam.title}"/></h3>
+                            <c:if test="${not empty exam.instructions}"><p class="panel-footnote"><c:out value="${exam.instructions}"/></p></c:if>
+                            <dl class="summary-list">
+                                <div><dt>Questions</dt><dd>${exam.questionCount}</dd></div>
+                                <div><dt>Marks</dt><dd>${exam.maxMarks}</dd></div>
+                                <div><dt>Time</dt><dd>${exam.durationMinutes == null ? 'No limit' : exam.durationMinutes}</dd></div>
+                                <div><dt>Attempts used</dt><dd>${exam.attemptsUsed} / ${exam.maxAttempts}</dd></div>
+                                <div><dt>Pass mark</dt><dd>${exam.passPercent}%</dd></div>
+                                <c:if test="${exam.negativeMarking > 0}"><div><dt>Negative</dt><dd>-${exam.negativeMarking}</dd></div></c:if>
+                            </dl>
+                            <c:choose>
+                                <c:when test="${exam.attemptsUsed >= exam.maxAttempts}">
+                                    <p class="panel-footnote">No attempts left. Latest score: ${exam.latestPercent}%.</p>
+                                    <a class="btn btn-secondary" href="${ctx}/student/result?resultId=${exam.latestResultId}">View latest result</a>
+                                </c:when>
+                                <c:otherwise>
+                                    <a class="btn btn-primary" href="${ctx}/student/exam/start?examId=${exam.id}">Start exam<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                                </c:otherwise>
+                            </c:choose>
+                        </article>
+                    </c:forEach>
+                </div>
+            </c:otherwise>
+        </c:choose>
+    </section>
 </div>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

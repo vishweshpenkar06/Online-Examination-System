@@ -48,6 +48,11 @@ public class AuthService {
 
     public int register(String name, String email, String password, String confirmPassword, Integer gradeId) {
         Map<String, String> errors = ValidationUtil.validateRegistration(name, email, password, confirmPassword, gradeId);
+        if (gradeId == null || gradeId <= 0) {
+            errors.put("gradeId", "Choose your class.");
+        } else if (new TaxonomyService().gradeById(gradeId).isEmpty()) {
+            errors.put("gradeId", "Choose a valid class.");
+        }
         if (!errors.isEmpty()) {
             throw new ValidationException(errors);
         }

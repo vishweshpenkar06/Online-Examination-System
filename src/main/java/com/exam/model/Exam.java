@@ -24,6 +24,9 @@ public class Exam {
     private String subjectName;
     private int questionCount;
     private double maxMarks;
+    private int attemptsUsed;
+    private Integer latestResultId;
+    private Integer latestPercent;
 
     public int getId() {
         return id;
@@ -183,6 +186,30 @@ public class Exam {
 
     public void setMaxMarks(double maxMarks) {
         this.maxMarks = maxMarks;
+    }
+
+    public int getAttemptsUsed() {
+        return attemptsUsed;
+    }
+
+    public void setAttemptsUsed(int attemptsUsed) {
+        this.attemptsUsed = attemptsUsed;
+    }
+
+    public Integer getLatestResultId() {
+        return latestResultId;
+    }
+
+    public void setLatestResultId(Integer latestResultId) {
+        this.latestResultId = latestResultId;
+    }
+
+    public Integer getLatestPercent() {
+        return latestPercent;
+    }
+
+    public void setLatestPercent(Integer latestPercent) {
+        this.latestPercent = latestPercent;
     }
 
     public boolean isPublished() {
