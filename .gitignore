@@ -1,0 +1,9 @@
+target/
+*.war
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.env
+setenv.sh

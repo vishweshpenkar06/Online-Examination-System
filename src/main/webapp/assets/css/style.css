@@ -1,0 +1,141 @@
+:root {
+    --exam-primary: #1d4ed8;
+    --exam-primary-dark: #1e40af;
+    --exam-text: #0f172a;
+    --exam-muted: #64748b;
+    --exam-bg: #f8fafc;
+    --exam-correct: #15803d;
+    --exam-wrong: #b91c1c;
+    --exam-radius: 8px;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--exam-bg);
+    color: var(--exam-text);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+.skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    z-index: 1100;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--exam-radius);
+    background: #fff;
+    color: var(--exam-primary);
+    font-weight: 600;
+}
+
+.skip-link:focus {
+    top: 0.75rem;
+}
+
+.card {
+    border-radius: var(--exam-radius);
+}
+
+.hero-card {
+    border-top: 4px solid var(--exam-primary);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+.navbar-text {
+    color: var(--exam-muted);
+    overflow-wrap: anywhere;
+}
+
+.text-muted {
+    color: var(--exam-muted) !important;
+}
+
+.text-primary {
+    color: var(--exam-primary) !important;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--exam-primary);
+    --bs-btn-border-color: var(--exam-primary);
+    --bs-btn-hover-bg: var(--exam-primary-dark);
+    --bs-btn-hover-border-color: var(--exam-primary-dark);
+    --bs-btn-active-bg: var(--exam-primary-dark);
+    --bs-btn-active-border-color: var(--exam-primary-dark);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--exam-primary);
+    --bs-btn-border-color: var(--exam-primary);
+    --bs-btn-hover-bg: var(--exam-primary);
+    --bs-btn-hover-border-color: var(--exam-primary);
+    --bs-btn-active-bg: var(--exam-primary-dark);
+    --bs-btn-active-border-color: var(--exam-primary-dark);
+}
+
+.text-bg-primary {
+    background-color: var(--exam-primary) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 0.25rem rgba(29, 78, 216, 0.15);
+}
+
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-check-input:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.question-card {
+    margin-bottom: 1rem;
+}
+
+.option-list .form-check {
+    padding: 0.65rem 0.75rem 0.65rem 2.5rem;
+    border: 1px solid #e2e8f0;
+    border-radius: var(--exam-radius);
+    margin-bottom: 0.5rem;
+}
+
+.option-list .form-check:hover {
+    background: #f8fafc;
+}
+
+.answer-correct {
+    color: var(--exam-correct);
+    font-weight: 600;
+}
+
+.answer-wrong {
+    color: var(--exam-wrong);
+    font-weight: 600;
+}
+
+.badge-correct {
+    color: #fff;
+    background: var(--exam-correct);
+}
+
+.badge-wrong {
+    color: #fff;
+    background: var(--exam-wrong);
+}
+
+.error-page {
+    background: var(--exam-bg);
+}
+
+.table > :not(caption) > * > * {
+    padding: 0.85rem 0.75rem;
+}

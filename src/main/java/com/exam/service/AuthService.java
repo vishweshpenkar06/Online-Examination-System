@@ -1,0 +1,111 @@
+package com.exam.service;
+
+import com.exam.dao.UserDAO;
+import com.exam.model.User;
+import com.exam.util.DataAccessException;
+import com.exam.util.PasswordUtil;
+import com.exam.util.ValidationUtil;
+
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.logging.Logger;
+
+public class AuthService {
+
+    private static final Logger LOG = Logger.getLogger(AuthService.class.getName());
+    private final UserDAO userDAO;
+
+    public AuthService() {
+        this(new UserDAO());
+    }
+
+    public AuthService(UserDAO userDAO) {
+        this.userDAO = userDAO;
+    }
+
+    public Optional<User> login(String email, String password) {
+        String cleanEmail = ValidationUtil.normalizeEmail(email);
+        if (cleanEmail.isEmpty() || password == null || password.isEmpty()) {
+            return Optional.empty();
+        }
+        try {
+            Optional<User> user = userDAO.findByEmail(cleanEmail);
+            if (user.isPresent() && PasswordUtil.verify(password, user.get().getPasswordHash())) {
+                return user;
+            }
+            return Optional.empty();
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not sign in", e);
+        }
+    }
+
+    public int register(String name, String email, String password, String confirmPassword) {
+        Map<String, String> errors = ValidationUtil.validateRegistration(name, email, password, confirmPassword);
+        if (!errors.isEmpty()) {
+            throw new ValidationException(errors);
+        }
+
+        String cleanName = ValidationUtil.trim(name);
+        String cleanEmail = ValidationUtil.normalizeEmail(email);
+        try {
+            if (userDAO.findByEmail(cleanEmail).isPresent()) {
+                throw emailTaken();
+            }
+            User user = new User();
+            user.setName(cleanName);
+            user.setEmail(cleanEmail);
+            user.setPasswordHash(PasswordUtil.hash(password));
+            user.setRole("STUDENT");
+            return userDAO.insert(user);
+        } catch (SQLIntegrityConstraintViolationException e) {
+            throw emailTaken();
+        } catch (SQLException e) {
+            if ("23000".equals(e.getSQLState())) {
+                throw emailTaken();
+            }
+            throw new DataAccessException("Could not register user", e);
+        }
+    }
+
+    public int countStudents() {
+        try {
+            return userDAO.countStudents();
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not count students", e);
+        }
+    }
+
+    public void ensureAdmin(String email, String password) {
+        String cleanEmail = ValidationUtil.normalizeEmail(email);
+        if (cleanEmail.isEmpty() || password == null || password.length() < 8) {
+            throw new IllegalStateException("ADMIN_EMAIL and a password of at least 8 characters are required");
+        }
+        try {
+            Optional<User> existing = userDAO.findByEmail(cleanEmail);
+            if (existing.isPresent()) {
+                if (!"ADMIN".equals(existing.get().getRole())) {
+                    LOG.warning("Configured admin email belongs to a non-admin account");
+                }
+                return;
+            }
+            User admin = new User();
+            admin.setName("Administrator");
+            admin.setEmail(cleanEmail);
+            admin.setPasswordHash(PasswordUtil.hash(password));
+            admin.setRole("ADMIN");
+            userDAO.insert(admin);
+            LOG.info("Admin account created");
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not create admin account", e);
+        }
+    }
+
+    private ValidationException emailTaken() {
+        Map<String, String> errors = new LinkedHashMap<>();
+        errors.put("email", "That email is already registered.");
+        return new ValidationException(errors);
+    }
+}
