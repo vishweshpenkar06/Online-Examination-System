@@ -19,21 +19,21 @@
 </div>
 
 <div class="stat-grid">
-    <article class="stat-card">
+    <article class="stat-card" data-reveal data-tilt>
         <p class="stat-label">Questions in bank</p>
-        <p class="stat-value">${questionCount}</p>
+        <p class="stat-value" data-count="${questionCount}">${questionCount}</p>
         <p class="stat-note">Published questions feed grade-wise exam papers.</p>
         <a class="text-link text-link--small" href="${ctx}/admin/questions">Manage question bank <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </article>
-    <article class="stat-card">
+    <article class="stat-card" data-reveal data-tilt>
         <p class="stat-label">Registered students</p>
-        <p class="stat-value">${studentCount}</p>
+        <p class="stat-value" data-count="${studentCount}">${studentCount}</p>
         <p class="stat-note">Students can register from the public site.</p>
         <a class="text-link text-link--small" href="${ctx}/admin/users">Manage users <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </article>
-    <article class="stat-card stat-card--accent">
+    <article class="stat-card stat-card--accent" data-reveal data-tilt>
         <p class="stat-label">Exam papers</p>
-        <p class="stat-value">${examCount}</p>
+        <p class="stat-value" data-count="${examCount}">${examCount}</p>
         <p class="stat-note">Grade and subject papers built from the question bank.</p>
         <a class="text-link text-link--small" href="${ctx}/admin/exams">Build exam papers <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </article>

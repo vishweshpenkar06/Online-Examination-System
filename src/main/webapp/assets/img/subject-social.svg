@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Social science">
+  <defs><linearGradient id="so" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb703"/><stop offset="1" stop-color="#ef476f"/></linearGradient></defs>
+  <rect width="480" height="300" fill="url(#so)"/>
+  <circle cx="60" cy="60" r="80" fill="#ffffff" opacity=".14"/><circle cx="430" cy="270" r="70" fill="#ffffff" opacity=".12"/>
+  <circle cx="150" cy="150" r="86" fill="#4ea8de"/>
+  <g fill="none" stroke="#ffffff" stroke-width="5">
+    <circle cx="150" cy="150" r="86"/><ellipse cx="150" cy="150" rx="38" ry="86"/><path d="M64 150h172M78 105h144M78 195h144"/>
+  </g>
+  <rect x="300" y="230" width="150" height="18" fill="#123d2f"/>
+  <path d="M375 96l14 28h-28Z" fill="#123d2f"/>
+  <rect x="312" y="130" width="16" height="100" fill="#ffffff"/><rect x="350" y="130" width="16" height="100" fill="#ffffff"/>
+  <rect x="388" y="130" width="16" height="100" fill="#ffffff"/>
+  <rect x="298" y="112" width="154" height="18" rx="8" fill="#123d2f"/>
+  <g font-family="Arial, sans-serif" font-weight="bold" fill="#ffffff"><text x="290" y="280" font-size="30" opacity=".9">EST · MAP · FLAG</text></g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Mathematics">
+  <defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ea8de"/><stop offset="1" stop-color="#7c6ff0"/></linearGradient></defs>
+  <rect width="480" height="300" fill="url(#m)"/>
+  <circle cx="400" cy="60" r="90" fill="#ffffff" opacity=".14"/><circle cx="70" cy="260" r="70" fill="#ffffff" opacity=".12"/>
+  <g font-family="Arial, sans-serif" font-weight="bold" fill="#ffffff">
+    <text x="52" y="120" font-size="96">π</text>
+    <text x="330" y="230" font-size="64" opacity=".9">√x</text>
+    <text x="250" y="90" font-size="44" opacity=".75">÷</text>
+    <text x="150" y="250" font-size="48" opacity=".8">∞</text>
+    <text x="380" y="120" font-size="40" opacity=".7">×</text>
+  </g>
+  <rect x="120" y="140" width="150" height="110" rx="16" fill="#ffffff" opacity=".95"/>
+  <rect x="138" y="158" width="114" height="26" rx="8" fill="#123d2f"/>
+  <g fill="#c9d8ce"><circle cx="155" cy="205" r="9"/><circle cx="195" cy="205" r="9"/><circle cx="235" cy="205" r="9"/><circle cx="155" cy="232" r="9"/><circle cx="195" cy="232" r="9"/></g>
+  <circle cx="235" cy="232" r="9" fill="#ffb703"/>
+  <path d="M300 250l90-34v34Z" fill="#ffb703" opacity=".9"/>
+</svg>

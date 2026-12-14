@@ -20,6 +20,7 @@
                     <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Topic-wise feedback after submission</li>
                 </ul>
                 <p class="auth-brand-note">Your class. Your subject. Your attempt.</p>
+                <img class="auth-art" src="${ctx}/assets/img/auth-illustration.svg" alt="" width="800" height="600">
             </div>
         </aside>
 

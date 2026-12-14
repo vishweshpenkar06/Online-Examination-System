@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" role="img" aria-label="Trophy with confetti">
+  <circle cx="300" cy="210" r="170" fill="#fdeeda"/>
+  <circle cx="110" cy="90" r="10" fill="#ef476f"/><circle cx="500" cy="110" r="12" fill="#4ea8de"/>
+  <circle cx="480" cy="320" r="9" fill="#2ec4b6"/><circle cx="120" cy="330" r="8" fill="#7c6ff0"/>
+  <rect x="90" y="150" width="26" height="10" rx="5" fill="#ffb703" transform="rotate(24 103 155)"/>
+  <rect x="470" y="180" width="26" height="10" rx="5" fill="#ef476f" transform="rotate(-30 483 185)"/>
+  <rect x="140" y="280" width="24" height="10" rx="5" fill="#2ec4b6" transform="rotate(50 152 285)"/>
+  <rect x="440" y="260" width="24" height="10" rx="5" fill="#ffb703" transform="rotate(12 452 265)"/>
+  <path d="M190 80l7 15 15 7-15 7-7 15-7-15-15-7 15-7Z" fill="#ffb703"/>
+  <path d="M420 70l6 12 12 6-12 6-6 12-6-12-12-6 12-6Z" fill="#7c6ff0"/>
+  <path d="M230 120h140v70c0 44-30 76-70 76s-70-32-70-76Z" fill="#e7a63c"/>
+  <path d="M230 138c-38 4-58 28-52 56 5 26 28 40 56 36" fill="none" stroke="#b45309" stroke-width="13"/>
+  <path d="M370 138c38 4 58 28 52 56-5 26-28 40-56 36" fill="none" stroke="#b45309" stroke-width="13"/>
+  <rect x="282" y="262" width="36" height="34" fill="#b45309"/>
+  <rect x="244" y="294" width="112" height="24" rx="10" fill="#123d2f"/>
+  <path d="M300 150l12 26 28 4-20 20 5 28-25-13-25 13 5-28-20-20 28-4Z" fill="#fff3d6"/>
+  <circle cx="300" cy="348" r="26" fill="#ef476f"/>
+  <path d="M288 348l8 8 16-16" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -52,6 +52,7 @@
 
 <script src="${pageContext.request.contextPath}/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js"></script>
 <script src="${pageContext.request.contextPath}/assets/js/app.js?v=6"></script>
+<script src="${pageContext.request.contextPath}/assets/js/animations.js?v=1"></script>
 <c:if test="${fn:contains(footerUri, '/admin/questions')}">
     <script src="${pageContext.request.contextPath}/assets/js/question-editor.js?v=6"></script>
 </c:if>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Languages">
+  <defs><linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef476f"/><stop offset="1" stop-color="#7c6ff0"/></linearGradient></defs>
+  <rect width="480" height="300" fill="url(#l)"/>
+  <circle cx="420" cy="60" r="80" fill="#ffffff" opacity=".14"/><circle cx="60" cy="260" r="66" fill="#ffffff" opacity=".12"/>
+  <rect x="70" y="80" width="190" height="96" rx="26" fill="#ffffff"/>
+  <path d="M120 176l-14 38 52-30Z" fill="#ffffff"/>
+  <g font-family="Arial, sans-serif" font-weight="bold"><text x="100" y="142" font-size="46" fill="#123d2f">Aa</text><text x="185" y="142" font-size="40" fill="#ef476f">अ</text></g>
+  <rect x="230" y="170" width="190" height="96" rx="26" fill="#123d2f"/>
+  <path d="M380 266l14 38-52-30Z" fill="#123d2f"/>
+  <g font-family="Arial, sans-serif" font-weight="bold" fill="#ffffff"><text x="256" y="232" font-size="44">नमस्ते</text></g>
+  <circle cx="400" cy="100" r="40" fill="#ffb703"/>
+  <path d="M382 100h36M400 82v36" stroke="#123d2f" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="120" cy="245" r="8" fill="#ffffff"/><circle cx="150" cy="245" r="8" fill="#ffffff" opacity=".75"/><circle cx="180" cy="245" r="8" fill="#ffffff" opacity=".55"/>
+</svg>

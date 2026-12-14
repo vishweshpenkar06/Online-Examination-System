@@ -5,7 +5,7 @@
 <c:set var="pageTitle" value="Your result" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
-<div class="result-page page-width">
+<div class="result-page page-width" data-celebrate="${result.passed ? 'true' : 'false'}">
     <div class="result-head">
         <div class="result-head-copy">
             <p class="eyebrow">Exam result</p>
