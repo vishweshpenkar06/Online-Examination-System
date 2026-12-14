@@ -163,3 +163,68 @@ SELECT e.id, q.id, ROW_NUMBER() OVER (PARTITION BY e.id ORDER BY q.id), q.marks
 FROM exams e
 JOIN questions q ON q.grade_id = e.grade_id AND q.subject_id = e.subject_id AND q.status = 'PUBLISHED'
 WHERE e.title IN ('Class 3 English Basics','Class 3 Maths Sprint','Class 3 EVS Plants','Class 7 Fractions','Class 10 Acids and Bases','Class 12 Physics Units');
+
+-- Phase 8 catalogue expansion: early-years, middle, and senior-stream samples.
+INSERT IGNORE INTO topics (grade_id, subject_id, name)
+SELECT g.id, s.id, t.topic_name
+FROM (SELECT 1 AS class_no, 'english' AS slug, 'Alphabet Sounds' AS topic_name
+      UNION ALL SELECT 1, 'mathematics', 'Counting'
+      UNION ALL SELECT 5, 'environmental-studies', 'Water'
+      UNION ALL SELECT 5, 'mathematics', 'Fractions Intro'
+      UNION ALL SELECT 8, 'science', 'Sound'
+      UNION ALL SELECT 8, 'social-science', 'Civics Basics'
+      UNION ALL SELECT 11, 'accountancy', 'Journal Basics'
+      UNION ALL SELECT 11, 'business-studies', 'Marketing Basics') t
+JOIN grades g ON g.class_no = t.class_no
+JOIN subjects s ON s.slug = t.slug;
+
+INSERT INTO questions (question_text, option_a, option_b, option_c, option_d, correct_option, grade_id, subject_id, topic_id, difficulty, marks, explanation, status)
+SELECT q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option,
+       g.id, s.id, tp.id, q.difficulty, q.marks, q.explanation, 'PUBLISHED'
+FROM (
+    SELECT 1 AS class_no, 'english' AS subject_slug, 'Alphabet Sounds' AS topic_name, 'EASY' AS difficulty, 1 AS marks,
+           'Which word starts with the sound of B?' AS question_text, 'Cat' AS option_a, 'Ball' AS option_b, 'Dog' AS option_c, 'Sun' AS option_d, 'B' AS correct_option,
+           'Ball starts with the B sound.' AS explanation
+    UNION ALL SELECT 1, 'mathematics', 'Counting', 'EASY', 1,
+           'How many legs does a spider have?', '4', '6', '8', '10', 'C', 'A spider has eight legs.'
+    UNION ALL SELECT 5, 'environmental-studies', 'Water', 'EASY', 1,
+           'Which of these is a source of clean drinking water?', 'Pond water with dirt', 'Hand pump water', 'Dirty pipe water', 'Sea water', 'B', 'Hand pump water is generally cleaner for drinking.'
+    UNION ALL SELECT 5, 'mathematics', 'Fractions Intro', 'EASY', 1,
+           'One half of 8 is:', '2', '4', '6', '16', 'B', 'Half of 8 is 4.'
+    UNION ALL SELECT 8, 'science', 'Sound', 'MEDIUM', 1,
+           'Sound travels fastest through which medium?', 'Vacuum', 'Air', 'Water', 'Steel', 'D', 'Sound travels fastest through solids such as steel.'
+    UNION ALL SELECT 8, 'social-science', 'Civics Basics', 'MEDIUM', 1,
+           'Who is the head of a Panchayat?', 'Sarpanch', 'Collector', 'Governor', 'MLA', 'A', 'The Sarpanch heads the Gram Panchayat.'
+    UNION ALL SELECT 11, 'accountancy', 'Journal Basics', 'MEDIUM', 2,
+           'In double entry, every debit has a:', 'Same debit', 'Corresponding credit', 'Loan', 'Discount', 'B', 'Double entry records a debit and a corresponding credit.'
+    UNION ALL SELECT 11, 'business-studies', 'Marketing Basics', 'MEDIUM', 1,
+           'Which is an element of the marketing mix?', 'Place', 'Profit only', 'Tax', 'Wage', 'A', 'Place is one of the four Ps of marketing.'
+) q
+JOIN grades g ON g.class_no = q.class_no
+JOIN subjects s ON s.slug = q.subject_slug
+LEFT JOIN topics tp ON tp.grade_id = g.id AND tp.subject_id = s.id AND tp.name = q.topic_name
+WHERE NOT EXISTS (
+    SELECT 1 FROM questions existing
+    WHERE existing.question_text = q.question_text AND existing.grade_id = g.id AND existing.subject_id = s.id
+);
+
+INSERT INTO exams (title, instructions, grade_id, subject_id, duration_minutes, max_attempts, pass_percent, negative_marking, shuffle_questions, shuffle_options, result_mode, status)
+SELECT sample.title, sample.instructions, g.id, s.id, sample.duration_minutes, sample.max_attempts, sample.pass_percent, sample.negative_marking, sample.shuffle_questions, sample.shuffle_options, 'IMMEDIATE', 'PUBLISHED'
+FROM (
+    SELECT 'Class 1 Sounds and Counting' AS title, 'Listen/read each question carefully. There is no rush.' AS instructions, 1 AS class_no, 'english' AS subject_slug, NULL AS duration_minutes, 5 AS max_attempts, 50 AS pass_percent, 0 AS negative_marking, 0 AS shuffle_questions, 0 AS shuffle_options
+    UNION ALL SELECT 'Class 1 Number Fun', 'Count and choose. Answers are checked right after submission.', 1, 'mathematics', NULL, 5, 50, 0, 0, 0
+    UNION ALL SELECT 'Class 5 Water Wise', 'Class 5 EVS check on water sources and daily habits.', 5, 'environmental-studies', 10, 2, 50, 0, 0, 0
+    UNION ALL SELECT 'Class 8 Sound Check', 'Middle-school science sampler on sound.', 8, 'science', 10, 2, 40, 0, 1, 0
+    UNION ALL SELECT 'Class 8 Civics Basics', 'Middle-school civics sampler on local government.', 8, 'social-science', 10, 2, 40, 0, 1, 0
+    UNION ALL SELECT 'Class 11 Accountancy Starter', 'Senior-secondary commerce starter paper.', 11, 'accountancy', 15, 1, 40, 0, 0, 0
+    UNION ALL SELECT 'Class 11 Business Basics', 'Senior-secondary business studies starter paper.', 11, 'business-studies', 15, 1, 40, 0, 0, 0
+) sample
+JOIN grades g ON g.class_no = sample.class_no
+JOIN subjects s ON s.slug = sample.subject_slug
+WHERE NOT EXISTS (SELECT 1 FROM exams e WHERE e.title = sample.title);
+
+INSERT IGNORE INTO exam_questions (exam_id, question_id, position_no, marks)
+SELECT e.id, q.id, ROW_NUMBER() OVER (PARTITION BY e.id ORDER BY q.id), q.marks
+FROM exams e
+JOIN questions q ON q.grade_id = e.grade_id AND q.subject_id = e.subject_id AND q.status = 'PUBLISHED'
+WHERE e.title IN ('Class 1 Sounds and Counting','Class 1 Number Fun','Class 5 Water Wise','Class 8 Sound Check','Class 8 Civics Basics','Class 11 Accountancy Starter','Class 11 Business Basics');
