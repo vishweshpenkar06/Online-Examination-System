@@ -59,6 +59,9 @@ public class AdminTaxonomyController extends HttpServlet {
                     topic.setName(value(request.getParameter("topicName")));
                     taxonomyService.createTopic(topic);
                 }
+                case "topicUpdate" -> taxonomyService.updateTopic(
+                        parseInt(request.getParameter("id")), value(request.getParameter("topicName")));
+                case "topicDelete" -> taxonomyService.deleteTopic(parseInt(request.getParameter("id")));
                 case "assignSubject" -> taxonomyService.assignSubject(
                         parseInt(request.getParameter("gradeId")), parseInt(request.getParameter("subjectId")));
                 case "removeSubject" -> taxonomyService.removeSubject(

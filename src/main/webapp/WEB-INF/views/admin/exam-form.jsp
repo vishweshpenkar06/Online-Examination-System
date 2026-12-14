@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <c:set var="pageTitle" value="${requestScope.formTitle}" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 <jsp:include page="/WEB-INF/views/common/alerts.jsp"/>
@@ -45,7 +46,7 @@
                     <c:if test="${not empty errors.subjectId}"><p class="field-error"><c:out value="${errors.subjectId}"/></p></c:if>
                 </div>
             </div>
-            <p class="field-group-hint">Reload this form after changing grade/subject if the question pool does not update.</p>
+            <p class="field-group-hint">Changing grade or subject refreshes the available subjects. Reload the form to refresh the question pool for a new pair.</p>
         </div>
 
         <div class="field">
@@ -76,8 +77,10 @@
                         <option value="ARCHIVED" ${exam.status == 'ARCHIVED' ? 'selected' : ''}>Archived</option>
                     </select>
                 </div>
-                <div class="field"><label class="form-label" for="startsAt">Starts at</label><input class="form-control" type="datetime-local" id="startsAt" name="startsAt"></div>
-                <div class="field"><label class="form-label" for="endsAt">Ends at</label><input class="form-control" type="datetime-local" id="endsAt" name="endsAt"></div>
+                <fmt:formatDate value="${exam.startsAt}" pattern="yyyy-MM-dd'T'HH:mm" var="startsValue"/>
+                <fmt:formatDate value="${exam.endsAt}" pattern="yyyy-MM-dd'T'HH:mm" var="endsValue"/>
+                <div class="field"><label class="form-label" for="startsAt">Starts at</label><input class="form-control" type="datetime-local" id="startsAt" name="startsAt" value="${startsValue}"></div>
+                <div class="field"><label class="form-label" for="endsAt">Ends at</label><input class="form-control" type="datetime-local" id="endsAt" name="endsAt" value="${endsValue}"></div>
             </div>
             <label class="correct-choice"><input type="checkbox" name="shuffleQuestions" ${exam.shuffleQuestions ? 'checked' : ''}><span class="choice-key">Q</span><span class="choice-copy"><strong>Shuffle questions</strong><span>Random order per student</span></span></label>
             <label class="correct-choice"><input type="checkbox" name="shuffleOptions" ${exam.shuffleOptions ? 'checked' : ''}><span class="choice-key">A</span><span class="choice-copy"><strong>Shuffle options</strong><span>Random option order per student</span></span></label>
@@ -94,18 +97,26 @@
         <p class="eyebrow">Question pool</p>
         <h2 class="panel-title">Choose questions</h2>
         <p class="panel-footnote">Only published questions for this grade and subject can be added.</p>
+        <div class="toolbar">
+            <label class="search-field" for="pool-search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="visually-hidden">Search question pool</span><input type="search" id="pool-search" data-pool-search placeholder="Search pool"></label>
+            <button class="btn btn-secondary btn-sm" type="button" data-pool-select-all>Select visible</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-pool-clear>Clear</button>
+            <span class="toolbar-count"><span data-pool-count>0 selected</span> · <span data-pool-total>0 marks</span></span>
+        </div>
         <c:choose>
             <c:when test="${empty questionPool}">
                 <div class="empty-state"><h3>No published questions</h3><p>Add published questions for this grade and subject first.</p></div>
             </c:when>
             <c:otherwise>
-                <ul class="recent-list">
+                <ul class="recent-list" data-question-pool>
                     <c:forEach items="${questionPool}" var="question">
-                        <li>
+                        <li data-pool-item data-marks="${question.marks}" data-pool-text="${fn:escapeXml(question.questionText)} ${fn:escapeXml(question.topicName)}">
                             <label class="correct-choice">
                                 <input type="checkbox" name="questionIds" value="${question.id}" ${fn:contains(selectedQuestionIds, question.id) ? 'checked' : ''}>
-                                <span class="choice-copy"><strong><c:out value="${question.questionText}"/></strong><span><c:out value="${question.topicName}"/> · ${question.marks} mark${question.marks == 1 ? '' : 's'}</span></span>
+                                <span class="choice-copy"><strong><c:out value="${question.questionText}"/></strong><span><c:out value="${question.topicName}"/> · <c:out value="${question.difficulty}"/> · ${question.marks} mark${question.marks == 1 ? '' : 's'}</span></span>
                             </label>
+                            <button class="btn btn-ghost btn-sm" type="button" data-pool-move="up" aria-label="Move question up">Up</button>
+                            <button class="btn btn-ghost btn-sm" type="button" data-pool-move="down" aria-label="Move question down">Down</button>
                         </li>
                     </c:forEach>
                 </ul>

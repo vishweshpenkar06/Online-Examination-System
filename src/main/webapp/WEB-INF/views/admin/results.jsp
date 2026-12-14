@@ -36,6 +36,7 @@
         </select>
     </div>
     <button class="btn btn-primary" type="submit">Apply filters</button>
+    <a class="btn btn-secondary" href="${ctx}/admin/results?gradeId=${selectedGradeId}&amp;subjectId=${selectedSubjectId}&amp;examId=${selectedExamId}&amp;export=csv">Export CSV</a>
     <a class="btn btn-ghost" href="${ctx}/admin/results">Clear</a>
 </form>
 

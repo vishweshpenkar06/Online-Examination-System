@@ -130,6 +130,29 @@ public class TaxonomyService {
         }
     }
 
+    public boolean updateTopic(int id, String name) {
+        String clean = ValidationUtil.trim(name);
+        if (id <= 0 || clean.isEmpty() || clean.length() > 120) {
+            throw new ValidationException(Map.of("topicName", "Enter a topic name up to 120 characters."));
+        }
+        Topic topic = new Topic();
+        topic.setId(id);
+        topic.setName(clean);
+        try {
+            return taxonomyDAO.updateTopic(topic);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not update topic", e);
+        }
+    }
+
+    public boolean deleteTopic(int id) {
+        try {
+            return taxonomyDAO.deleteTopic(id);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not delete topic", e);
+        }
+    }
+
     public void assignSubject(int gradeId, int subjectId) {
         try {
             taxonomyDAO.assignSubjectToGrade(gradeId, subjectId);

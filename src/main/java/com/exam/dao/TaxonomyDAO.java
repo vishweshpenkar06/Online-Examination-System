@@ -211,6 +211,25 @@ public class TaxonomyDAO {
         throw new SQLException("Topic insert did not return an id");
     }
 
+    public boolean updateTopic(Topic topic) throws SQLException {
+        String sql = "UPDATE topics SET name = ? WHERE id = ?";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, topic.getName());
+            statement.setInt(2, topic.getId());
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    public boolean deleteTopic(int id) throws SQLException {
+        String sql = "DELETE FROM topics WHERE id = ?";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, id);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
     public void assignSubjectToGrade(int gradeId, int subjectId) throws SQLException {
         String sql = "INSERT IGNORE INTO grade_subjects (grade_id, subject_id) VALUES (?, ?)";
         try (Connection connection = DBConnection.getConnection();

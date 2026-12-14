@@ -26,6 +26,10 @@ public class AdminResultsController extends HttpServlet {
         Integer gradeId = parseNullableInt(request.getParameter("gradeId"));
         Integer subjectId = parseNullableInt(request.getParameter("subjectId"));
         Integer examId = parseNullableInt(request.getParameter("examId"));
+        if ("csv".equals(request.getParameter("export"))) {
+            writeCsv(response, examService.findAllResults(gradeId, subjectId, examId));
+            return;
+        }
         int page = Math.max(1, parseInt(request.getParameter("page"), 1));
         int size = 20;
         int total = examService.countResults(gradeId, subjectId, examId);
@@ -48,6 +52,35 @@ public class AdminResultsController extends HttpServlet {
         request.setAttribute("averagePercent", examService.averagePercent(gradeId, subjectId, examId));
         request.setAttribute("passCount", examService.countPassedResults(gradeId, subjectId, examId));
         request.getRequestDispatcher("/WEB-INF/views/admin/results.jsp").forward(request, response);
+    }
+
+    private void writeCsv(HttpServletResponse response, List<Result> results) throws IOException {
+        response.setContentType("text/csv;charset=UTF-8");
+        response.setHeader("Content-Disposition", "attachment; filename=\"exam-results.csv\"");
+        StringBuilder csv = new StringBuilder();
+        csv.append("student,email,grade,subject,exam,attempt,score,max_marks,percent,passed,submitted_at\n");
+        for (Result result : results) {
+            csv.append(csvField(result.getStudentName())).append(',')
+                    .append(csvField(result.getStudentEmail())).append(',')
+                    .append(csvField(result.getGradeLabel())).append(',')
+                    .append(csvField(result.getSubjectName())).append(',')
+                    .append(csvField(result.getExamTitle())).append(',')
+                    .append(result.getAttemptNo()).append(',')
+                    .append(result.getScore()).append(',')
+                    .append(result.getMaxMarks()).append(',')
+                    .append(result.getPercentage()).append(',')
+                    .append(result.isPassed()).append(',')
+                    .append(csvField(String.valueOf(result.getSubmittedAt())))
+                    .append('\n');
+        }
+        response.getWriter().write(csv.toString());
+    }
+
+    private String csvField(String value) {
+        if (value == null) {
+            return "";
+        }
+        return "\"" + value.replace("\"", "\"\"") + "\"";
     }
 
     private int parseInt(String value, int fallback) {

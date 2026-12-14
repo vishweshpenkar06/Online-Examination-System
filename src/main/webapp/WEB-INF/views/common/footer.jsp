@@ -28,7 +28,7 @@
                         <p class="footer-copy">Grade-wise exams for Classes 1–12, with clear subject papers and result reports.</p>
                     </div>
                 </div>
-                <p class="footer-meta">One attempt. Instant feedback. A clear review.</p>
+                <p class="footer-meta">Grade-wise papers. Clear rules. A useful result report.</p>
             </div>
         </footer>
     </c:otherwise>
@@ -52,5 +52,7 @@
 <script src="${pageContext.request.contextPath}/assets/js/app.js"></script>
 <script src="${pageContext.request.contextPath}/assets/js/question-editor.js"></script>
 <script src="${pageContext.request.contextPath}/assets/js/exam.js"></script>
+<script src="${pageContext.request.contextPath}/assets/js/taxonomy.js"></script>
+<script src="${pageContext.request.contextPath}/assets/js/exam-builder.js"></script>
 </body>
 </html>
