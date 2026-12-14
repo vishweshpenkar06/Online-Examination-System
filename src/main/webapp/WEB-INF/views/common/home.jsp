@@ -63,7 +63,7 @@
                 </div>
             </figure>
             <div class="preview-result">
-                <div class="score-ring score-ring--small" data-score-ring="80">
+                <div class="score-ring score-ring--small" data-score-ring="80" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" aria-label="Sample score 80 percent">
                     <span>8</span><small>/10</small>
                 </div>
                 <div>

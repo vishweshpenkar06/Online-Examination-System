@@ -45,12 +45,29 @@ public class ExamSubmitController extends HttpServlet {
         try {
             if (examIdObj instanceof Integer examId) {
                 Optional<Exam> exam = examService.findExam(examId);
-                if (exam.isEmpty()) {
+                if (exam.isEmpty() || !exam.get().isPublished()) {
+                    clearExamSession(session);
                     response.sendRedirect(request.getContextPath() + "/student/dashboard?status=noExam");
                     return;
                 }
                 long startedAtMillis = startedObj instanceof Long value ? value : System.currentTimeMillis();
+                Object gradeObj = session.getAttribute(SessionKeys.GRADE_ID);
+                int studentGradeId = gradeObj instanceof Integer grade ? grade : 0;
+                if (studentGradeId <= 0 || exam.get().getGradeId() != studentGradeId
+                        || !examService.startedBeforeWindowEnd(exam.get(), startedAtMillis)) {
+                    clearExamSession(session);
+                    response.sendRedirect(request.getContextPath() + "/student/dashboard?status=wrongGrade");
+                    return;
+                }
+                if (examService.isExpired(exam.get(), startedAtMillis)) {
+                    clearExamSession(session);
+                    response.sendRedirect(request.getContextPath() + "/student/dashboard?status=expired");
+                    return;
+                }
                 int usedSeconds = (int) Math.max(0, (System.currentTimeMillis() - startedAtMillis) / 1000);
+                if (exam.get().getDurationMinutes() != null) {
+                    usedSeconds = Math.min(usedSeconds, exam.get().getDurationMinutes() * 60);
+                }
                 int resultId = examService.submitExam(
                         studentId, exam.get(), questions, selections,
                         new Timestamp(startedAtMillis), usedSeconds);

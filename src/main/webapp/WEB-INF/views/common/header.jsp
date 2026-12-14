@@ -76,6 +76,15 @@
                                                    href="${ctx}/admin/questions"
                                                    aria-current="${fn:contains(requestUri, '/admin/questions') ? 'page' : 'false'}">Questions</a>
                                             </li>
+                                            <li class="header-admin-only">
+                                                <a class="nav-link ${fn:contains(requestUri, '/admin/exams') ? 'is-active' : ''}" href="${ctx}/admin/exams">Exams</a>
+                                            </li>
+                                            <li class="header-admin-only">
+                                                <a class="nav-link ${fn:contains(requestUri, '/admin/taxonomy') ? 'is-active' : ''}" href="${ctx}/admin/taxonomy">Grades &amp; subjects</a>
+                                            </li>
+                                            <li class="header-admin-only">
+                                                <a class="nav-link ${fn:contains(requestUri, '/admin/results') ? 'is-active' : ''}" href="${ctx}/admin/results">Results</a>
+                                            </li>
                                         </c:when>
                                         <c:otherwise>
                                             <li>

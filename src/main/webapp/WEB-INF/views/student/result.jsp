@@ -27,7 +27,7 @@
             <p class="result-big"><fmt:formatNumber value="${result.score}" maxFractionDigits="2"/><span>/ <fmt:formatNumber value="${result.maxMarks}" maxFractionDigits="2"/></span></p>
             <p class="result-percent">${result.percentage}% · ${result.passed ? 'Passed' : 'Not passed yet'}</p>
         </div>
-        <div class="score-ring score-ring--result" data-score-ring="${result.percentage}" aria-label="${result.percentage} percent">
+        <div class="score-ring score-ring--result" data-score-ring="${result.percentage}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${result.percentage}" aria-label="${result.percentage} percent">
             <span>${result.percentage}</span><small>%</small>
         </div>
         <div class="result-summary-grid">

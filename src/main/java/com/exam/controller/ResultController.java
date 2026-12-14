@@ -46,15 +46,18 @@ public class ResultController extends HttpServlet {
             return;
         }
 
-        List<ResultAnswer> answers = examService.findAnswers(result.get().getId());
+        if (result.get().getExamId() != null) {
+            examService.findExam(result.get().getExamId()).ifPresent(exam -> request.setAttribute("exam", exam));
+        }
+        Object examObj = request.getAttribute("exam");
+        String resultMode = examObj instanceof com.exam.model.Exam exam ? exam.getResultMode() : "IMMEDIATE";
+        boolean showReview = resultMode == null || "IMMEDIATE".equals(resultMode);
+        List<ResultAnswer> answers = showReview ? examService.findAnswers(result.get().getId()) : List.of();
         request.setAttribute("result", result.get());
         request.setAttribute("answers", answers);
         request.setAttribute("correctCount", answers.stream().filter(ResultAnswer::isCorrect).count());
         request.setAttribute("incorrectCount", answers.stream().filter(answer -> !answer.isCorrect()).count());
-        request.setAttribute("topicStats", buildTopicStats(answers));
-        if (result.get().getExamId() != null) {
-            examService.findExam(result.get().getExamId()).ifPresent(exam -> request.setAttribute("exam", exam));
-        }
+        request.setAttribute("topicStats", showReview ? buildTopicStats(answers) : List.of());
         request.getRequestDispatcher("/WEB-INF/views/student/result.jsp").forward(request, response);
     }
 

@@ -31,7 +31,7 @@
                         <a class="btn btn-primary" href="${ctx}/student/result?resultId=${latestResult.id}">View result<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
                     </div>
                 </div>
-                <div class="score-ring score-ring--large" data-score-ring="${latestResult.percentage}" aria-label="${latestResult.percentage} percent">
+                <div class="score-ring score-ring--large" data-score-ring="${latestResult.percentage}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${latestResult.percentage}" aria-label="${latestResult.percentage} percent">
                     <span>${latestResult.percentage}</span><small>%</small>
                 </div>
             </section>

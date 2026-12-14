@@ -31,17 +31,21 @@ public class ExamStartController extends HttpServlet {
         int examId = parseInt(request.getParameter("examId"));
 
         Optional<Exam> exam = examId > 0 ? examService.findExam(examId) : Optional.empty();
-        if (exam.isEmpty() || !exam.get().isPublished()) {
+        if (exam.isEmpty() || !exam.get().isPublished() || !examService.isWithinWindow(exam.get())) {
             response.sendRedirect(request.getContextPath() + "/student/dashboard?status=noExam");
             return;
         }
-        if (studentGradeId > 0 && exam.get().getGradeId() != studentGradeId) {
+        if (studentGradeId <= 0 || exam.get().getGradeId() != studentGradeId) {
             response.sendRedirect(request.getContextPath() + "/student/dashboard?status=wrongGrade");
             return;
         }
         int used = examService.attemptsUsed(studentId, exam.get().getId());
         if (used >= exam.get().getMaxAttempts()) {
             response.sendRedirect(request.getContextPath() + "/student/result?examId=" + exam.get().getId());
+            return;
+        }
+        if (!examService.canStartExam(studentGradeId, exam.get(), used)) {
+            response.sendRedirect(request.getContextPath() + "/student/dashboard?status=noExam");
             return;
         }
 

@@ -101,19 +101,51 @@ public class ExamService {
         }
     }
 
+    public boolean isWithinWindow(Exam exam) {
+        long now = System.currentTimeMillis();
+        if (exam.getStartsAt() != null && exam.getStartsAt().getTime() > now) {
+            return false;
+        }
+        return exam.getEndsAt() == null || exam.getEndsAt().getTime() >= now;
+    }
+
+    public boolean canStartExam(int studentGradeId, Exam exam, int attemptsUsed) {
+        return exam != null
+                && exam.isPublished()
+                && studentGradeId > 0
+                && exam.getGradeId() == studentGradeId
+                && isWithinWindow(exam)
+                && attemptsUsed < exam.getMaxAttempts();
+    }
+
+    public boolean isExpired(Exam exam, long startedAtMillis) {
+        if (exam == null || exam.getDurationMinutes() == null || startedAtMillis <= 0) {
+            return false;
+        }
+        long elapsedMillis = System.currentTimeMillis() - startedAtMillis;
+        long allowedMillis = exam.getDurationMinutes() * 60_000L + 5_000L;
+        return elapsedMillis > allowedMillis;
+    }
+
+    public boolean startedBeforeWindowEnd(Exam exam, long startedAtMillis) {
+        return exam.getEndsAt() == null || startedAtMillis < exam.getEndsAt().getTime();
+    }
+
     static List<Question> shuffleOptions(List<Question> questions) {
         List<Question> shuffled = new ArrayList<>();
         String[] keys = {"A", "B", "C", "D"};
         for (Question source : questions) {
-            List<String> options = new ArrayList<>(List.of(source.getOptionA(), source.getOptionB(), source.getOptionC(), source.getOptionD()));
-            String correctText = switch (source.getCorrectOption()) {
-                case "A" -> source.getOptionA();
-                case "B" -> source.getOptionB();
-                case "C" -> source.getOptionC();
-                case "D" -> source.getOptionD();
-                default -> source.getOptionA();
+            List<Integer> order = new ArrayList<>(List.of(0, 1, 2, 3));
+            Collections.shuffle(order);
+            List<String> sourceOptions = List.of(source.getOptionA(), source.getOptionB(), source.getOptionC(), source.getOptionD());
+            List<String> options = order.stream().map(sourceOptions::get).toList();
+            int correctIndex = switch (source.getCorrectOption()) {
+                case "A" -> 0;
+                case "B" -> 1;
+                case "C" -> 2;
+                default -> 3;
             };
-            Collections.shuffle(options);
+            int shuffledCorrectPosition = order.indexOf(correctIndex);
             Question copy = new Question();
             copy.setId(source.getId());
             copy.setQuestionText(source.getQuestionText());
@@ -121,7 +153,7 @@ public class ExamService {
             copy.setOptionB(options.get(1));
             copy.setOptionC(options.get(2));
             copy.setOptionD(options.get(3));
-            copy.setCorrectOption(keys[options.indexOf(correctText)]);
+            copy.setCorrectOption(keys[shuffledCorrectPosition]);
             copy.setGradeId(source.getGradeId());
             copy.setSubjectId(source.getSubjectId());
             copy.setTopicId(source.getTopicId());

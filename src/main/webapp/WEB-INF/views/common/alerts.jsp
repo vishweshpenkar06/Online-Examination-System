@@ -55,6 +55,12 @@
             <div class="notice-copy"><p>That exam is not available for your class.</p></div>
         </div>
     </c:when>
+    <c:when test="${param.status == 'expired'}">
+        <div class="notice notice--warning" role="status">
+            <svg class="notice-icon" aria-hidden="true"><use href="#i-alert"/></svg>
+            <div class="notice-copy"><p>This attempt passed the exam time limit, so it was not submitted.</p></div>
+        </div>
+    </c:when>
     <c:when test="${param.status == 'noExam'}">
         <div class="notice notice--warning" role="status">
             <svg class="notice-icon" aria-hidden="true"><use href="#i-alert"/></svg>
