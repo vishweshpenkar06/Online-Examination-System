@@ -18,6 +18,8 @@ public class Result {
     private String examTitle;
     private String subjectName;
     private String gradeLabel;
+    private String studentName;
+    private String studentEmail;
 
     public int getId() {
         return id;
@@ -129,6 +131,22 @@ public class Result {
 
     public void setGradeLabel(String gradeLabel) {
         this.gradeLabel = gradeLabel;
+    }
+
+    public String getStudentName() {
+        return studentName;
+    }
+
+    public void setStudentName(String studentName) {
+        this.studentName = studentName;
+    }
+
+    public String getStudentEmail() {
+        return studentEmail;
+    }
+
+    public void setStudentEmail(String studentEmail) {
+        this.studentEmail = studentEmail;
     }
 
     public int getPercentage() {

@@ -19,8 +19,9 @@ public class ResultDAO {
     private static final String RESULT_COLUMNS =
             "SELECT r.id, r.student_id, r.exam_id, r.attempt_no, r.score, r.total, r.max_marks, "
             + "r.started_at, r.submitted_at, r.time_used_seconds, r.passed, e.title AS exam_title, "
-            + "s.name AS subject_name, g.label AS grade_label "
+            + "s.name AS subject_name, g.label AS grade_label, u.name AS student_name, u.email AS student_email "
             + "FROM results r "
+            + "LEFT JOIN users u ON u.id = r.student_id "
             + "LEFT JOIN exams e ON e.id = r.exam_id "
             + "LEFT JOIN subjects s ON s.id = e.subject_id "
             + "LEFT JOIN grades g ON g.id = e.grade_id ";
@@ -289,6 +290,8 @@ public class ResultDAO {
         result.setExamTitle(resultSet.getString("exam_title"));
         result.setSubjectName(resultSet.getString("subject_name"));
         result.setGradeLabel(resultSet.getString("grade_label"));
+        result.setStudentName(resultSet.getString("student_name"));
+        result.setStudentEmail(resultSet.getString("student_email"));
         return result;
     }
 

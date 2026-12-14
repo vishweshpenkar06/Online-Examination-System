@@ -133,6 +133,24 @@
                             <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>
                             <span>Question bank</span>
                         </a>
+                        <a class="sidebar-link ${fn:contains(requestUri, '/admin/exams') ? 'is-active' : ''}"
+                           href="${ctx}/admin/exams"
+                           aria-current="${fn:contains(requestUri, '/admin/exams') ? 'page' : 'false'}">
+                            <svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>
+                            <span>Exam papers</span>
+                        </a>
+                        <a class="sidebar-link ${fn:contains(requestUri, '/admin/taxonomy') ? 'is-active' : ''}"
+                           href="${ctx}/admin/taxonomy"
+                           aria-current="${fn:contains(requestUri, '/admin/taxonomy') ? 'page' : 'false'}">
+                            <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+                            <span>Grades &amp; subjects</span>
+                        </a>
+                        <a class="sidebar-link ${fn:contains(requestUri, '/admin/results') ? 'is-active' : ''}"
+                           href="${ctx}/admin/results"
+                           aria-current="${fn:contains(requestUri, '/admin/results') ? 'page' : 'false'}">
+                            <svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>
+                            <span>Results</span>
+                        </a>
                     </nav>
                     <a class="btn btn-primary sidebar-cta" href="${ctx}/admin/questions/new">
                         <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
@@ -143,8 +161,8 @@
                     <div class="sidebar-note">
                         <span class="status-dot" aria-hidden="true"></span>
                         <div>
-                            <strong>One attempt per student</strong>
-                            <p>Every question in the bank is part of the exam.</p>
+                            <strong>Grade-wise exam papers</strong>
+                            <p>Questions feed published papers by class and subject.</p>
                         </div>
                     </div>
                     <a class="sidebar-home" href="${ctx}/">

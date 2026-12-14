@@ -32,10 +32,10 @@
         <a class="text-link text-link--small" href="${ctx}/">View public site <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </article>
     <article class="stat-card stat-card--accent">
-        <p class="stat-label">Attempts allowed</p>
-        <p class="stat-value">1</p>
-        <p class="stat-note">Each student gets one honest attempt.</p>
-        <span class="stat-badge"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Enforced by results</span>
+        <p class="stat-label">Exam papers</p>
+        <p class="stat-value">${examCount}</p>
+        <p class="stat-note">Grade and subject papers built from the question bank.</p>
+        <a class="text-link text-link--small" href="${ctx}/admin/exams">Build exam papers <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </article>
 </div>
 
@@ -63,7 +63,7 @@
                         <li>
                             <div class="recent-copy">
                                 <p><c:out value="${question.questionText}"/></p>
-                                <span>Correct option <strong>${question.correctOption}</strong></span>
+                                <span><c:out value="${not empty question.gradeLabel ? question.gradeLabel : 'Unassigned'}"/> · <c:out value="${not empty question.subjectName ? question.subjectName : 'No subject'}"/> · Correct <strong>${question.correctOption}</strong></span>
                             </div>
                             <a class="icon-btn icon-btn--quiet" href="${ctx}/admin/questions/edit?id=${question.id}"
                                aria-label="Edit question: ${fn:escapeXml(question.questionText)}">
@@ -88,9 +88,13 @@
                 <svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
                 <span>Student registration is open</span>
             </li>
+            <li class="${examCount > 0 ? 'is-done' : 'is-todo'}">
+                <svg class="icon" aria-hidden="true"><use href="${examCount > 0 ? '#i-check-circle' : '#i-info'}"/></svg>
+                <span>${examCount > 0 ? 'Exam papers are ready' : 'Create an exam paper'}</span>
+            </li>
             <li class="is-done">
                 <svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
-                <span>One attempt is enforced</span>
+                <span>Attempt limits are set per exam</span>
             </li>
         </ul>
         <p class="panel-footnote">Changes to the question bank apply to the next exam immediately.</p>

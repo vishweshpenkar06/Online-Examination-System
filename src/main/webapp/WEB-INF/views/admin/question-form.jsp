@@ -43,6 +43,66 @@
         </div>
 
         <div class="field-group">
+            <p class="field-group-title">Grade, subject and topic</p>
+            <p class="field-group-hint">Place this question in the catalogue so it can be used in grade-wise exam papers.</p>
+            <div class="option-fields">
+                <div class="field">
+                    <label class="form-label" for="gradeId">Grade</label>
+                    <select class="form-control" id="gradeId" name="gradeId">
+                        <option value="">Not assigned</option>
+                        <c:forEach items="${grades}" var="grade">
+                            <option value="${grade.id}" ${question.gradeId == grade.id ? 'selected' : ''}><c:out value="${grade.label}"/></option>
+                        </c:forEach>
+                    </select>
+                    <c:if test="${not empty errors.gradeId}"><p class="field-error"><c:out value="${errors.gradeId}"/></p></c:if>
+                </div>
+                <div class="field">
+                    <label class="form-label" for="subjectId">Subject</label>
+                    <select class="form-control" id="subjectId" name="subjectId">
+                        <option value="">Not assigned</option>
+                        <c:forEach items="${subjectsForGrade}" var="subject">
+                            <option value="${subject.id}" ${question.subjectId == subject.id ? 'selected' : ''}><c:out value="${subject.name}"/></option>
+                        </c:forEach>
+                    </select>
+                    <c:if test="${not empty errors.subjectId}"><p class="field-error"><c:out value="${errors.subjectId}"/></p></c:if>
+                </div>
+                <div class="field">
+                    <label class="form-label" for="topicId">Topic</label>
+                    <select class="form-control" id="topicId" name="topicId">
+                        <option value="">No topic</option>
+                        <c:forEach items="${topics}" var="topic">
+                            <option value="${topic.id}" ${question.topicId == topic.id ? 'selected' : ''}><c:out value="${topic.name}"/></option>
+                        </c:forEach>
+                    </select>
+                    <c:if test="${not empty errors.topicId}"><p class="field-error"><c:out value="${errors.topicId}"/></p></c:if>
+                </div>
+                <div class="field">
+                    <label class="form-label" for="difficulty">Difficulty</label>
+                    <select class="form-control" id="difficulty" name="difficulty">
+                        <option value="EASY" ${question.difficulty == 'EASY' ? 'selected' : ''}>Easy</option>
+                        <option value="MEDIUM" ${empty question.difficulty or question.difficulty == 'MEDIUM' ? 'selected' : ''}>Medium</option>
+                        <option value="HARD" ${question.difficulty == 'HARD' ? 'selected' : ''}>Hard</option>
+                    </select>
+                    <c:if test="${not empty errors.difficulty}"><p class="field-error"><c:out value="${errors.difficulty}"/></p></c:if>
+                </div>
+                <div class="field">
+                    <label class="form-label" for="marks">Marks</label>
+                    <input class="form-control" type="number" id="marks" name="marks" min="1" max="100" step="1" value="${question.marks > 0 ? question.marks : 1}">
+                    <c:if test="${not empty errors.marks}"><p class="field-error"><c:out value="${errors.marks}"/></p></c:if>
+                </div>
+                <div class="field">
+                    <label class="form-label" for="status">Status</label>
+                    <select class="form-control" id="status" name="status">
+                        <option value="DRAFT" ${question.status == 'DRAFT' ? 'selected' : ''}>Draft</option>
+                        <option value="PUBLISHED" ${empty question.status or question.status == 'PUBLISHED' ? 'selected' : ''}>Published</option>
+                        <option value="ARCHIVED" ${question.status == 'ARCHIVED' ? 'selected' : ''}>Archived</option>
+                    </select>
+                    <c:if test="${not empty errors.status}"><p class="field-error"><c:out value="${errors.status}"/></p></c:if>
+                </div>
+            </div>
+        </div>
+
+        <div class="field-group">
             <p class="field-group-title">Answer options</p>
             <p class="field-group-hint">Use four options that are clearly different from one another.</p>
             <div class="option-fields">
@@ -126,6 +186,17 @@
                 <p class="field-error"><c:out value="${errors.correctOption}"/></p>
             </c:if>
         </fieldset>
+
+        <div class="field-group">
+            <p class="field-group-title">Explanation</p>
+            <p class="field-group-hint">Shown to students only after submission, never during the exam.</p>
+            <div class="field">
+                <label class="form-label" for="explanation">Explanation</label>
+                <textarea class="form-control ${not empty errors.explanation ? 'is-invalid' : ''}" id="explanation" name="explanation" rows="3" maxlength="5000"
+                          placeholder="Why is the correct answer right?"><c:out value="${question.explanation}"/></textarea>
+                <c:if test="${not empty errors.explanation}"><p class="field-error"><c:out value="${errors.explanation}"/></p></c:if>
+            </div>
+        </div>
 
         <div class="form-actions">
             <button class="btn btn-primary" type="submit">

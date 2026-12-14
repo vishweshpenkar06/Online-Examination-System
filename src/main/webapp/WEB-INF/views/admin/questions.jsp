@@ -10,13 +10,45 @@
     <div class="page-head-copy">
         <p class="eyebrow">Question bank</p>
         <h1 class="page-title">Every question, in one place.</h1>
-        <p class="page-lede">The exam uses every question in this list. Keep the wording clear and the correct answer unambiguous.</p>
+        <p class="page-lede">Filter by grade and subject, then keep wording clear and the correct answer unambiguous.</p>
     </div>
     <a class="btn btn-primary" href="${ctx}/admin/questions/new">
         <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
         Add question
     </a>
 </div>
+
+<form method="get" action="${ctx}/admin/questions" class="toolbar" aria-label="Filter questions">
+    <div class="field">
+        <label class="form-label" for="grade-filter">Grade</label>
+        <select class="form-control" id="grade-filter" name="gradeId">
+            <option value="">All grades</option>
+            <c:forEach items="${grades}" var="grade">
+                <option value="${grade.id}" ${selectedGradeId == grade.id ? 'selected' : ''}><c:out value="${grade.label}"/></option>
+            </c:forEach>
+        </select>
+    </div>
+    <div class="field">
+        <label class="form-label" for="subject-filter">Subject</label>
+        <select class="form-control" id="subject-filter" name="subjectId">
+            <option value="">All subjects</option>
+            <c:forEach items="${subjects}" var="subject">
+                <option value="${subject.id}" ${selectedSubjectId == subject.id ? 'selected' : ''}><c:out value="${subject.name}"/></option>
+            </c:forEach>
+        </select>
+    </div>
+    <div class="field">
+        <label class="form-label" for="status-filter">Status</label>
+        <select class="form-control" id="status-filter" name="status">
+            <option value="">All statuses</option>
+            <option value="DRAFT" ${selectedStatus == 'DRAFT' ? 'selected' : ''}>Draft</option>
+            <option value="PUBLISHED" ${selectedStatus == 'PUBLISHED' ? 'selected' : ''}>Published</option>
+            <option value="ARCHIVED" ${selectedStatus == 'ARCHIVED' ? 'selected' : ''}>Archived</option>
+        </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Apply filters</button>
+    <a class="btn btn-ghost" href="${ctx}/admin/questions">Clear</a>
+</form>
 
 <c:choose>
     <c:when test="${empty questions}">
@@ -49,6 +81,7 @@
                     <thead>
                     <tr>
                         <th scope="col">Question</th>
+                        <th scope="col">Catalogue</th>
                         <th scope="col">Correct</th>
                         <th scope="col" class="cell-actions">Actions</th>
                     </tr>
@@ -58,6 +91,12 @@
                         <tr data-question-row>
                             <td data-label="Question">
                                 <span class="question-text" data-question-text><c:out value="${question.questionText}"/></span>
+                                <span class="recent-copy"><c:out value="${question.difficulty}"/> · ${question.marks} mark${question.marks == 1 ? '' : 's'} · <c:out value="${question.status}"/></span>
+                            </td>
+                            <td data-label="Catalogue">
+                                <c:out value="${not empty question.gradeLabel ? question.gradeLabel : 'Unassigned'}"/><br>
+                                <c:out value="${not empty question.subjectName ? question.subjectName : 'No subject'}"/>
+                                <c:if test="${not empty question.topicName}"> · <c:out value="${question.topicName}"/></c:if>
                             </td>
                             <td data-label="Correct">
                                 <span class="answer-key">${question.correctOption}</span>

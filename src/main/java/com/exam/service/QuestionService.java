@@ -47,6 +47,17 @@ public class QuestionService {
         }
     }
 
+    public List<Question> findFiltered(Integer gradeId, Integer subjectId, String status, String query) {
+        String cleanStatus = ValidationUtil.trim(status).toUpperCase(Locale.ROOT);
+        String cleanQuery = ValidationUtil.trim(query).toLowerCase(Locale.ROOT);
+        return findAll().stream()
+                .filter(q -> gradeId == null || gradeId <= 0 || gradeId.equals(q.getGradeId()))
+                .filter(q -> subjectId == null || subjectId <= 0 || subjectId.equals(q.getSubjectId()))
+                .filter(q -> cleanStatus.isEmpty() || cleanStatus.equalsIgnoreCase(q.getStatus()))
+                .filter(q -> cleanQuery.isEmpty() || q.getQuestionText().toLowerCase(Locale.ROOT).contains(cleanQuery))
+                .toList();
+    }
+
     public Optional<Question> findById(int id) {
         try {
             return questionDAO.findById(id);
