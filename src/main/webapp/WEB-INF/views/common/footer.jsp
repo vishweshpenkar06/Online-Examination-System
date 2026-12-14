@@ -1,10 +1,56 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 </main>
-<footer class="border-top py-3 mt-auto">
-    <div class="container text-center text-muted small">
-        Online Examination System
+<c:choose>
+    <c:when test="${adminArea}">
+            <footer class="site-footer site-footer--admin">
+                <div class="footer-inner">
+                    <div class="footer-brand">
+                        <span class="brand-mark brand-mark--small" aria-hidden="true">E</span>
+                        <div>
+                            <p class="footer-name">ExamPortal</p>
+                            <p class="footer-copy">Focused assessment for Java and object-oriented programming.</p>
+                        </div>
+                    </div>
+                    <p class="footer-meta">Administrator workspace</p>
+                </div>
+            </footer>
+            </div>
+        </div>
+    </c:when>
+    <c:otherwise>
+        <footer class="site-footer">
+            <div class="page-width footer-inner">
+                <div class="footer-brand">
+                    <span class="brand-mark brand-mark--small" aria-hidden="true">E</span>
+                    <div>
+                        <p class="footer-name">ExamPortal</p>
+                        <p class="footer-copy">Focused assessment for Java and object-oriented programming.</p>
+                    </div>
+                </div>
+                <p class="footer-meta">One attempt. Instant feedback. A clear review.</p>
+            </div>
+        </footer>
+    </c:otherwise>
+</c:choose>
+
+<dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="dialog-card">
+        <span class="dialog-icon" aria-hidden="true">
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+        </span>
+        <h2 class="dialog-title" id="confirm-title">Are you sure?</h2>
+        <p class="dialog-copy" id="confirm-message">This action cannot be undone.</p>
+        <div class="dialog-actions">
+            <button class="btn btn-ghost" type="button" data-dialog-cancel>Cancel</button>
+            <button class="btn btn-danger" type="button" data-dialog-confirm>Delete</button>
+        </div>
     </div>
-</footer>
+</dialog>
+
 <script src="${pageContext.request.contextPath}/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js"></script>
 <script src="${pageContext.request.contextPath}/assets/js/app.js"></script>
+<script src="${pageContext.request.contextPath}/assets/js/question-editor.js"></script>
+<script src="${pageContext.request.contextPath}/assets/js/exam.js"></script>
 </body>
 </html>

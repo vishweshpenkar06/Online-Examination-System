@@ -2,30 +2,57 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:choose>
     <c:when test="${param.status == 'registered'}">
-        <div class="alert alert-success" role="status">Registration successful. Please sign in.</div>
+        <div class="notice notice--success" role="status">
+            <svg class="notice-icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+            <div class="notice-copy"><p>Registration successful. Please sign in.</p></div>
+        </div>
     </c:when>
     <c:when test="${param.status == 'logout'}">
-        <div class="alert alert-info" role="status">You have been signed out.</div>
+        <div class="notice notice--info" role="status">
+            <svg class="notice-icon" aria-hidden="true"><use href="#i-info"/></svg>
+            <div class="notice-copy"><p>You have been signed out.</p></div>
+        </div>
     </c:when>
     <c:when test="${param.status == 'created'}">
-        <div class="alert alert-success" role="status">Question created.</div>
+        <div class="notice notice--success" role="status">
+            <svg class="notice-icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+            <div class="notice-copy"><p>Question created.</p></div>
+        </div>
     </c:when>
     <c:when test="${param.status == 'updated'}">
-        <div class="alert alert-success" role="status">Question updated.</div>
+        <div class="notice notice--success" role="status">
+            <svg class="notice-icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+            <div class="notice-copy"><p>Question updated.</p></div>
+        </div>
     </c:when>
     <c:when test="${param.status == 'deleted'}">
-        <div class="alert alert-success" role="status">Question deleted.</div>
+        <div class="notice notice--success" role="status">
+            <svg class="notice-icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+            <div class="notice-copy"><p>Question deleted.</p></div>
+        </div>
     </c:when>
     <c:when test="${param.status == 'noQuestions'}">
-        <div class="alert alert-warning" role="status">The question bank is empty. An administrator must add questions first.</div>
+        <div class="notice notice--warning" role="status">
+            <svg class="notice-icon" aria-hidden="true"><use href="#i-alert"/></svg>
+            <div class="notice-copy"><p>The question bank is empty. An administrator must add questions first.</p></div>
+        </div>
     </c:when>
     <c:when test="${param.status == 'noResult'}">
-        <div class="alert alert-warning" role="status">You have not completed the exam yet.</div>
+        <div class="notice notice--warning" role="status">
+            <svg class="notice-icon" aria-hidden="true"><use href="#i-alert"/></svg>
+            <div class="notice-copy"><p>You have not completed the exam yet.</p></div>
+        </div>
     </c:when>
 </c:choose>
 <c:if test="${not empty requestScope.successMessage}">
-    <div class="alert alert-success" role="status"><c:out value="${requestScope.successMessage}"/></div>
+    <div class="notice notice--success" role="status">
+        <svg class="notice-icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+        <div class="notice-copy"><p><c:out value="${requestScope.successMessage}"/></p></div>
+    </div>
 </c:if>
 <c:if test="${not empty requestScope.errorMessage}">
-    <div class="alert alert-danger" role="alert"><c:out value="${requestScope.errorMessage}"/></div>
+    <div class="notice notice--danger" role="alert">
+        <svg class="notice-icon" aria-hidden="true"><use href="#i-alert"/></svg>
+        <div class="notice-copy"><p><c:out value="${requestScope.errorMessage}"/></p></div>
+    </div>
 </c:if>

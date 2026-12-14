@@ -8,8 +8,10 @@ A Jakarta EE exam portal for Java and object-oriented programming. Students regi
 - Admin login with a dedicated dashboard
 - Create, edit, and delete exam questions
 - Ten-question exam with one attempt per student
+- One-question-at-a-time exam wizard with progress, question map, and review step
 - Server-side scoring and transactional result storage
-- Answer review showing the selected answer and the correct answer
+- Answer review showing the selected answer and the correct answer, with filters and print support
+- Responsive light/dark interface using self-hosted Inter and Fraunces fonts
 - CSRF protection, security headers, session fixation protection, and role-based access control
 
 ## Screenshots

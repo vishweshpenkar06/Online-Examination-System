@@ -21,6 +21,7 @@ public class AdminDashboardController extends HttpServlet {
             throws ServletException, IOException {
         request.setAttribute("studentCount", authService.countStudents());
         request.setAttribute("questionCount", questionService.count());
+        request.setAttribute("questions", questionService.findAll());
         request.getRequestDispatcher("/WEB-INF/views/admin/dashboard.jsp").forward(request, response);
     }
 }

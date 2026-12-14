@@ -1,75 +1,119 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
-<c:set var="pageTitle" value="Register" scope="request"/>
+<c:set var="pageTitle" value="Create account" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-        <div class="card">
-            <div class="card-body p-4">
-                <h1 class="h3 mb-1">Create student account</h1>
-                <p class="text-muted mb-4">Register to take the Java and OOP exam.</p>
+<div class="auth-page page-width">
+    <div class="auth-layout">
+        <aside class="auth-brand" aria-label="About the exam">
+            <div class="auth-brand-inner">
+                <p class="eyebrow eyebrow--light">ExamPortal · Java &amp; OOP</p>
+                <h2 class="auth-brand-title">Start with<br>a clear head.</h2>
+                <p class="auth-brand-copy">
+                    Create your student account, take the exam once, and see exactly
+                    how you did. The review shows your answer beside the correct one.
+                </p>
+                <ul class="auth-points">
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No time limit, no scheduling</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Answers are scored instantly</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Your result stays available</li>
+                </ul>
+                <p class="auth-brand-note">One account. One attempt.</p>
+            </div>
+        </aside>
 
-                <form method="post" action="${ctx}/register">
+        <section class="auth-panel" aria-labelledby="register-title">
+            <div class="auth-panel-inner">
+                <p class="eyebrow">Student registration</p>
+                <h1 class="auth-title" id="register-title">Create your account.</h1>
+                <p class="auth-lede">A few details and you are ready to begin.</p>
+
+                <jsp:include page="/WEB-INF/views/common/alerts.jsp"/>
+
+                <form method="post" action="${ctx}/register" class="auth-form">
                     <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">
 
-                    <div class="mb-3">
+                    <div class="field">
                         <label class="form-label" for="name">Full name</label>
                         <input class="form-control ${not empty errors.name ? 'is-invalid' : ''}" type="text"
                                id="name" name="name" value="${fn:escapeXml(requestScope.name)}"
-                               autocomplete="name" maxlength="100" required
+                               autocomplete="name" maxlength="100" required autofocus
                                aria-describedby="name-error" aria-invalid="${not empty errors.name}">
                         <c:if test="${not empty errors.name}">
-                            <div class="invalid-feedback" id="name-error"><c:out value="${errors.name}"/></div>
+                            <p class="field-error" id="name-error"><c:out value="${errors.name}"/></p>
                         </c:if>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label" for="email">Email</label>
+                    <div class="field">
+                        <label class="form-label" for="email">Email address</label>
                         <input class="form-control ${not empty errors.email ? 'is-invalid' : ''}" type="email"
                                id="email" name="email" value="${fn:escapeXml(requestScope.email)}"
                                autocomplete="email" maxlength="150" required
                                aria-describedby="email-error" aria-invalid="${not empty errors.email}">
                         <c:if test="${not empty errors.email}">
-                            <div class="invalid-feedback" id="email-error"><c:out value="${errors.email}"/></div>
+                            <p class="field-error" id="email-error"><c:out value="${errors.email}"/></p>
                         </c:if>
                     </div>
 
-                    <div class="mb-3">
+                    <div class="field">
                         <label class="form-label" for="password">Password</label>
-                        <input class="form-control ${not empty errors.password ? 'is-invalid' : ''}" type="password"
-                               id="password" name="password" autocomplete="new-password" minlength="8" required
-                               aria-describedby="password-help password-error"
-                               aria-invalid="${not empty errors.password}">
-                        <div class="form-text" id="password-help">At least 8 characters.</div>
-                        <c:if test="${not empty errors.password}">
-                            <div class="invalid-feedback" id="password-error"><c:out value="${errors.password}"/></div>
-                        </c:if>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="form-label" for="confirmPassword">Confirm password</label>
-                        <input class="form-control ${not empty errors.confirmPassword ? 'is-invalid' : ''}"
-                               type="password" id="confirmPassword" name="confirmPassword"
-                               autocomplete="new-password" minlength="8" required
-                               aria-describedby="confirmPassword-error"
-                               aria-invalid="${not empty errors.confirmPassword}">
-                        <c:if test="${not empty errors.confirmPassword}">
-                            <div class="invalid-feedback" id="confirmPassword-error">
-                                <c:out value="${errors.confirmPassword}"/>
+                        <div class="input-wrap">
+                            <input class="form-control ${not empty errors.password ? 'is-invalid' : ''}" type="password"
+                                   id="password" name="password" autocomplete="new-password" minlength="8" required
+                                   data-password-strength="password-strength"
+                                   aria-describedby="password-help password-error"
+                                   aria-invalid="${not empty errors.password}">
+                            <button class="input-action" type="button" data-password-toggle="password"
+                                    aria-label="Show password" aria-pressed="false">
+                                <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                            </button>
+                        </div>
+                        <div class="strength" id="password-strength" data-score="0">
+                            <div class="strength-bars" aria-hidden="true">
+                                <span class="strength-bar"></span>
+                                <span class="strength-bar"></span>
+                                <span class="strength-bar"></span>
+                                <span class="strength-bar"></span>
                             </div>
+                            <p class="strength-label" id="password-help" data-strength-label>Use 8+ characters with a number or symbol.</p>
+                        </div>
+                        <c:if test="${not empty errors.password}">
+                            <p class="field-error" id="password-error"><c:out value="${errors.password}"/></p>
                         </c:if>
                     </div>
 
-                    <button class="btn btn-primary w-100" type="submit">Create account</button>
+                    <div class="field">
+                        <label class="form-label" for="confirmPassword">Confirm password</label>
+                        <div class="input-wrap">
+                            <input class="form-control ${not empty errors.confirmPassword ? 'is-invalid' : ''}"
+                                   type="password" id="confirmPassword" name="confirmPassword"
+                                   autocomplete="new-password" minlength="8" required
+                                   aria-describedby="confirmPassword-error"
+                                   aria-invalid="${not empty errors.confirmPassword}">
+                            <button class="input-action" type="button" data-password-toggle="confirmPassword"
+                                    aria-label="Show password" aria-pressed="false">
+                                <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                            </button>
+                        </div>
+                        <c:if test="${not empty errors.confirmPassword}">
+                            <p class="field-error" id="confirmPassword-error"><c:out value="${errors.confirmPassword}"/></p>
+                        </c:if>
+                    </div>
+
+                    <button class="btn btn-primary btn-block" type="submit">
+                        Create account
+                        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                    </button>
                 </form>
 
-                <p class="text-center text-muted mt-4 mb-0">
-                    Already registered? <a href="${ctx}/login">Sign in</a>
+                <p class="auth-switch">Already registered? <a href="${ctx}/login">Sign in</a></p>
+                <p class="auth-note">
+                    <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+                    Your password is stored securely. You can take the exam once.
                 </p>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 

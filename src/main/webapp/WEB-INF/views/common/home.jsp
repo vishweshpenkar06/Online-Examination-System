@@ -1,62 +1,139 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<c:set var="pageTitle" value="Home" scope="request"/>
+<c:set var="pageTitle" value="Focused online exams" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
-<div class="row justify-content-center">
-    <div class="col-lg-9">
-        <section class="card hero-card border-0">
-            <div class="card-body p-4 p-md-5">
-                <span class="badge text-bg-primary mb-3">ExamPortal</span>
-                <h1 class="display-5 fw-bold mb-3">Online Examination System</h1>
-                <p class="lead text-muted mb-4">
-                    A focused exam experience for Java and object-oriented programming.
-                    Sign in to take the exam, or manage the question bank as an administrator.
-                </p>
-                <div class="d-flex flex-wrap gap-2">
-                    <c:choose>
-                        <c:when test="${sessionScope.userRole == 'ADMIN'}">
-                            <a class="btn btn-primary" href="${ctx}/admin/dashboard">Open admin dashboard</a>
-                        </c:when>
-                        <c:when test="${sessionScope.userRole == 'STUDENT'}">
-                            <a class="btn btn-primary" href="${ctx}/student/dashboard">Open student dashboard</a>
-                        </c:when>
-                        <c:otherwise>
-                            <a class="btn btn-primary" href="${ctx}/login">Login</a>
-                            <a class="btn btn-outline-primary" href="${ctx}/register">Create student account</a>
-                        </c:otherwise>
-                    </c:choose>
-                </div>
+<div class="home-page">
+    <section class="home-hero page-width">
+        <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Online examination · Java &amp; OOP</p>
+            <h1 class="hero-title">Prove what<br><span>you know.</span></h1>
+            <p class="hero-lede">
+                A focused online exam for Java and object-oriented programming.
+                Ten questions, no time limit, and a clear answer review when you are done.
+            </p>
+            <div class="hero-actions">
+                <c:choose>
+                    <c:when test="${sessionScope.userRole == 'ADMIN'}">
+                        <a class="btn btn-primary btn-lg" href="${ctx}/admin/dashboard">
+                            Open admin dashboard
+                            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                        </a>
+                    </c:when>
+                    <c:when test="${sessionScope.userRole == 'STUDENT'}">
+                        <a class="btn btn-primary btn-lg" href="${ctx}/student/dashboard">
+                            Open student dashboard
+                            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                        </a>
+                    </c:when>
+                    <c:otherwise>
+                        <a class="btn btn-primary btn-lg" href="${ctx}/register">
+                            Start the exam
+                            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                        </a>
+                        <a class="text-link" href="${ctx}/login">I already have an account</a>
+                    </c:otherwise>
+                </c:choose>
             </div>
-        </section>
+            <ul class="hero-facts">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>10 questions</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No time limit</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Instant score</li>
+            </ul>
+        </div>
 
-        <div class="row g-3 mt-1">
-            <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h2 class="h6 text-uppercase text-muted">Java and OOP</h2>
-                        <p class="mb-0">Ten questions covering core Java and object-oriented concepts.</p>
-                    </div>
+        <div class="hero-visual" aria-hidden="true">
+            <div class="preview-shadow" aria-hidden="true"></div>
+            <figure class="exam-preview">
+                <div class="preview-top">
+                    <span class="preview-label">Sample question</span>
+                    <span class="preview-count">03 / 10</span>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h2 class="h6 text-uppercase text-muted">Instant result</h2>
-                        <p class="mb-0">Your score is calculated as soon as you submit the exam.</p>
-                    </div>
+                <div class="preview-progress"><span></span></div>
+                <p class="preview-question">Which collection keeps the order in which items were added?</p>
+                <ul class="preview-options">
+                    <li class="is-selected"><span class="option-key">A</span>ArrayList</li>
+                    <li><span class="option-key">B</span>HashSet</li>
+                    <li><span class="option-key">C</span>TreeMap</li>
+                    <li><span class="option-key">D</span>PriorityQueue</li>
+                </ul>
+                <div class="preview-footer">
+                    <span>3 of 10 answered</span>
+                    <span class="preview-next">Next <svg class="icon"><use href="#i-arrow-right"/></svg></span>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h2 class="h6 text-uppercase text-muted">Answer review</h2>
-                        <p class="mb-0">See your answer and the correct answer for every question.</p>
-                    </div>
+            </figure>
+            <div class="preview-result">
+                <div class="score-ring score-ring--small" data-score-ring="80">
+                    <span>8</span><small>/10</small>
+                </div>
+                <div>
+                    <p class="preview-result-kicker">Sample result</p>
+                    <p class="preview-result-copy">Instant scoring</p>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
+
+    <section class="home-section page-width" aria-labelledby="expect-title">
+        <div class="section-intro">
+            <p class="eyebrow">What to expect</p>
+            <h2 class="section-title" id="expect-title">A quieter way to be assessed.</h2>
+            <p class="section-lede">
+                No timers, no hidden steps, and no guesswork about what happens next.
+                The exam is designed to stay out of the way while you work.
+            </p>
+        </div>
+        <div class="expect-grid">
+            <article class="expect-item">
+                <p class="expect-label">The exam</p>
+                <h3>Ten focused questions.</h3>
+                <p>Core Java and object-oriented concepts, one clear question at a time. Every question counts.</p>
+            </article>
+            <article class="expect-item">
+                <p class="expect-label">The attempt</p>
+                <h3>One honest attempt.</h3>
+                <p>Take your time and review before you submit. Answers cannot be changed after the exam is submitted.</p>
+            </article>
+            <article class="expect-item">
+                <p class="expect-label">The result</p>
+                <h3>A result you can learn from.</h3>
+                <p>See your score immediately, then review every answer beside the correct one.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="home-cta page-width" aria-labelledby="cta-title">
+        <div class="cta-panel">
+            <div class="cta-copy">
+                <p class="eyebrow eyebrow--light">Ready when you are</p>
+                <h2 class="cta-title" id="cta-title">One attempt.<br>A clear result.</h2>
+                <p>Sign in, answer all ten questions, and get your score straight away.</p>
+            </div>
+            <div class="cta-actions">
+                <c:choose>
+                    <c:when test="${sessionScope.userRole == 'ADMIN'}">
+                        <a class="btn btn-light btn-lg" href="${ctx}/admin/questions">
+                            Review the question bank
+                            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                        </a>
+                    </c:when>
+                    <c:when test="${sessionScope.userRole == 'STUDENT'}">
+                        <a class="btn btn-light btn-lg" href="${ctx}/student/dashboard">
+                            Go to your dashboard
+                            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                        </a>
+                    </c:when>
+                    <c:otherwise>
+                        <a class="btn btn-light btn-lg" href="${ctx}/register">
+                            Create an account
+                            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                        </a>
+                        <a class="cta-link" href="${ctx}/login">Already registered? Sign in</a>
+                    </c:otherwise>
+                </c:choose>
+            </div>
+        </div>
+    </section>
 </div>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

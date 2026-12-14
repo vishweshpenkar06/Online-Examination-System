@@ -1,37 +1,100 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <c:set var="pageTitle" value="Admin dashboard" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
 <jsp:include page="/WEB-INF/views/common/alerts.jsp"/>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <div>
-        <h1 class="h3 mb-1">Admin dashboard</h1>
-        <p class="text-muted mb-0">Manage the question bank and monitor student activity.</p>
+<div class="page-head">
+    <div class="page-head-copy">
+        <p class="eyebrow">Administrator workspace</p>
+        <h1 class="page-title">The exam at a glance.</h1>
+        <p class="page-lede">Keep the question bank healthy and see what students will meet when they sign in.</p>
     </div>
-    <a class="btn btn-primary" href="${ctx}/admin/questions/new">Add question</a>
+    <a class="btn btn-primary" href="${ctx}/admin/questions/new">
+        <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+        Add question
+    </a>
 </div>
 
-<div class="row g-3">
-    <div class="col-md-6">
-        <div class="card h-100">
-            <div class="card-body">
-                <p class="text-uppercase text-muted small mb-2">Questions</p>
-                <p class="display-5 fw-bold mb-3">${questionCount}</p>
-                <a class="btn btn-outline-primary" href="${ctx}/admin/questions">Manage questions</a>
+<div class="stat-grid">
+    <article class="stat-card">
+        <p class="stat-label">Questions in bank</p>
+        <p class="stat-value">${questionCount}</p>
+        <p class="stat-note">Every question is used in the exam.</p>
+        <a class="text-link text-link--small" href="${ctx}/admin/questions">Manage question bank <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    </article>
+    <article class="stat-card">
+        <p class="stat-label">Registered students</p>
+        <p class="stat-value">${studentCount}</p>
+        <p class="stat-note">Students can register from the public site.</p>
+        <a class="text-link text-link--small" href="${ctx}/">View public site <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    </article>
+    <article class="stat-card stat-card--accent">
+        <p class="stat-label">Attempts allowed</p>
+        <p class="stat-value">1</p>
+        <p class="stat-note">Each student gets one honest attempt.</p>
+        <span class="stat-badge"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Enforced by results</span>
+    </article>
+</div>
+
+<div class="admin-grid">
+    <section class="panel" aria-labelledby="recent-title">
+        <div class="panel-head">
+            <div>
+                <p class="eyebrow">Question bank</p>
+                <h2 class="panel-title" id="recent-title">Recently added</h2>
             </div>
+            <a class="text-link text-link--small" href="${ctx}/admin/questions">View all <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
         </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card h-100">
-            <div class="card-body">
-                <p class="text-uppercase text-muted small mb-2">Registered students</p>
-                <p class="display-5 fw-bold mb-3">${studentCount}</p>
-                <p class="text-muted mb-0">Students can take the exam once.</p>
-            </div>
-        </div>
-    </div>
+        <c:choose>
+            <c:when test="${empty questions}">
+                <div class="empty-state">
+                    <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span>
+                    <h3>No questions yet</h3>
+                    <p>The exam needs at least one question before a student can begin.</p>
+                    <a class="btn btn-primary" href="${ctx}/admin/questions/new">Add the first question</a>
+                </div>
+            </c:when>
+            <c:otherwise>
+                <ul class="recent-list">
+                    <c:forEach items="${questions}" var="question" end="4">
+                        <li>
+                            <div class="recent-copy">
+                                <p><c:out value="${question.questionText}"/></p>
+                                <span>Correct option <strong>${question.correctOption}</strong></span>
+                            </div>
+                            <a class="icon-btn icon-btn--quiet" href="${ctx}/admin/questions/edit?id=${question.id}"
+                               aria-label="Edit question: ${fn:escapeXml(question.questionText)}">
+                                <svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg>
+                            </a>
+                        </li>
+                    </c:forEach>
+                </ul>
+            </c:otherwise>
+        </c:choose>
+    </section>
+
+    <aside class="panel panel--quiet" aria-labelledby="ready-title">
+        <p class="eyebrow">Exam readiness</p>
+        <h2 class="panel-title" id="ready-title">Ready when you are.</h2>
+        <ul class="check-list">
+            <li class="${questionCount > 0 ? 'is-done' : 'is-todo'}">
+                <svg class="icon" aria-hidden="true"><use href="${questionCount > 0 ? '#i-check-circle' : '#i-info'}"/></svg>
+                <span>${questionCount > 0 ? 'Question bank has questions' : 'Question bank is empty'}</span>
+            </li>
+            <li class="is-done">
+                <svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+                <span>Student registration is open</span>
+            </li>
+            <li class="is-done">
+                <svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+                <span>One attempt is enforced</span>
+            </li>
+        </ul>
+        <p class="panel-footnote">Changes to the question bank apply to the next exam immediately.</p>
+    </aside>
 </div>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

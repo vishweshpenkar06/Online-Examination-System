@@ -1,38 +1,68 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
-<c:set var="pageTitle" value="Login" scope="request"/>
+<c:set var="pageTitle" value="Sign in" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <jsp:include page="/WEB-INF/views/common/alerts.jsp"/>
-        <div class="card">
-            <div class="card-body p-4">
-                <h1 class="h3 mb-1">Sign in</h1>
-                <p class="text-muted mb-4">Use your ExamPortal account.</p>
+<div class="auth-page page-width">
+    <div class="auth-layout">
+        <aside class="auth-brand" aria-label="About the exam">
+            <div class="auth-brand-inner">
+                <p class="eyebrow eyebrow--light">ExamPortal · Java &amp; OOP</p>
+                <h2 class="auth-brand-title">Good exams<br>feel simple.</h2>
+                <p class="auth-brand-copy">
+                    A calm, focused place to show what you know. No timers, no hidden steps,
+                    and a result you can review properly.
+                </p>
+                <ul class="auth-points">
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Ten questions on Java and OOP</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>One question at a time, at your pace</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Instant score and answer review</li>
+                </ul>
+                <p class="auth-brand-note">One account. One attempt.</p>
+            </div>
+        </aside>
 
-                <form method="post" action="${ctx}/login">
+        <section class="auth-panel" aria-labelledby="login-title">
+            <div class="auth-panel-inner">
+                <p class="eyebrow">Account access</p>
+                <h1 class="auth-title" id="login-title">Welcome back.</h1>
+                <p class="auth-lede">Sign in to continue to your exam dashboard.</p>
+
+                <jsp:include page="/WEB-INF/views/common/alerts.jsp"/>
+
+                <form method="post" action="${ctx}/login" class="auth-form">
                     <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">
-                    <div class="mb-3">
-                        <label class="form-label" for="email">Email</label>
+                    <div class="field">
+                        <label class="form-label" for="email">Email address</label>
                         <input class="form-control" type="email" id="email" name="email"
                                value="${fn:escapeXml(requestScope.email)}" autocomplete="email"
-                               maxlength="150" required>
+                               maxlength="150" required autofocus>
                     </div>
-                    <div class="mb-4">
+                    <div class="field">
                         <label class="form-label" for="password">Password</label>
-                        <input class="form-control" type="password" id="password" name="password"
-                               autocomplete="current-password" required>
+                        <div class="input-wrap">
+                            <input class="form-control" type="password" id="password" name="password"
+                                   autocomplete="current-password" required>
+                            <button class="input-action" type="button" data-password-toggle="password"
+                                    aria-label="Show password" aria-pressed="false">
+                                <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                            </button>
+                        </div>
                     </div>
-                    <button class="btn btn-primary w-100" type="submit">Sign in</button>
+                    <button class="btn btn-primary btn-block" type="submit">
+                        Sign in
+                        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                    </button>
                 </form>
 
-                <p class="text-center text-muted mt-4 mb-0">
-                    New student? <a href="${ctx}/register">Create an account</a>
+                <p class="auth-switch">New student? <a href="${ctx}/register">Create an account</a></p>
+                <p class="auth-note">
+                    <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+                    Administrators sign in with their administrator account.
                 </p>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 
