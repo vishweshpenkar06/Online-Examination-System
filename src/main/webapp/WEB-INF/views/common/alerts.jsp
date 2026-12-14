@@ -7,6 +7,12 @@
             <div class="notice-copy"><p>Registration successful. Please sign in.</p></div>
         </div>
     </c:when>
+    <c:when test="${param.status == 'passwordChanged'}">
+        <div class="notice notice--success" role="status">
+            <svg class="notice-icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+            <div class="notice-copy"><p>Password updated.</p></div>
+        </div>
+    </c:when>
     <c:when test="${param.status == 'logout'}">
         <div class="notice notice--info" role="status">
             <svg class="notice-icon" aria-hidden="true"><use href="#i-info"/></svg>

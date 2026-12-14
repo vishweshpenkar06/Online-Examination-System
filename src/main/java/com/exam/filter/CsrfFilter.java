@@ -56,15 +56,26 @@ public class CsrfFilter implements Filter {
         chain.doFilter(request, response);
     }
 
+    public static void regenerate(HttpServletRequest request) {
+        HttpSession session = request.getSession(true);
+        String token = generateTokenInternal();
+        session.setAttribute(SessionKeys.CSRF_TOKEN, token);
+        request.setAttribute(PARAMETER, token);
+    }
+
+    private static String generateTokenInternal() {
+        byte[] bytes = new byte[32];
+        RANDOM.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
     private boolean isStatic(HttpServletRequest request) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
         return path.startsWith("/assets/") || path.startsWith("/webjars/") || path.equals("/favicon.ico");
     }
 
     private String generateToken() {
-        byte[] bytes = new byte[32];
-        RANDOM.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        return generateTokenInternal();
     }
 
     private boolean constantTimeEquals(String left, String right) {

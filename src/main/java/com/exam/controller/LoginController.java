@@ -1,5 +1,6 @@
 package com.exam.controller;
 
+import com.exam.filter.CsrfFilter;
 import com.exam.model.User;
 import com.exam.service.AuthService;
 import com.exam.util.SessionKeys;
@@ -13,12 +14,16 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
 @WebServlet("/login")
 public class LoginController extends HttpServlet {
 
     private static final Logger LOG = Logger.getLogger(LoginController.class.getName());
+    private static final ConcurrentHashMap<String, long[]> LOGIN_ATTEMPTS = new ConcurrentHashMap<>();
+    private static final int MAX_FAILED_ATTEMPTS = 5;
+    private static final long LOCKOUT_MILLIS = 15 * 60_000L;
     private final AuthService authService = new AuthService();
 
     @Override
@@ -37,11 +42,20 @@ public class LoginController extends HttpServlet {
             throws ServletException, IOException {
         String email = request.getParameter("email");
         String password = request.getParameter("password");
+        String attemptKey = request.getRemoteAddr() + "|" + ValidationUtil.normalizeEmail(email);
+        if (isLockedOut(attemptKey)) {
+            request.setAttribute("email", ValidationUtil.trim(email));
+            request.setAttribute("errorMessage", "Too many sign-in attempts. Please wait a few minutes and try again.");
+            request.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(request, response);
+            return;
+        }
         Optional<User> user = authService.login(email, password);
 
         if (user.isPresent()) {
+            LOGIN_ATTEMPTS.remove(attemptKey);
             HttpSession session = request.getSession(true);
             request.changeSessionId();
+            CsrfFilter.regenerate(request);
             session.setAttribute(SessionKeys.USER_ID, user.get().getId());
             session.setAttribute(SessionKeys.USER_NAME, user.get().getName());
             session.setAttribute(SessionKeys.USER_ROLE, user.get().getRole());
@@ -50,10 +64,36 @@ public class LoginController extends HttpServlet {
             return;
         }
 
+        recordFailedAttempt(attemptKey);
         LOG.warning("Failed login for " + logSafe(email) + " from " + request.getRemoteAddr());
         request.setAttribute("email", ValidationUtil.trim(email));
         request.setAttribute("errorMessage", "Invalid email or password.");
         request.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(request, response);
+    }
+
+    private boolean isLockedOut(String key) {
+        long[] state = LOGIN_ATTEMPTS.get(key);
+        if (state == null) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        if (now - state[1] > LOCKOUT_MILLIS) {
+            LOGIN_ATTEMPTS.remove(key);
+            return false;
+        }
+        return state[0] >= MAX_FAILED_ATTEMPTS;
+    }
+
+    private void recordFailedAttempt(String key) {
+        long now = System.currentTimeMillis();
+        LOGIN_ATTEMPTS.compute(key, (ignored, state) -> {
+            if (state == null || now - state[1] > LOCKOUT_MILLIS) {
+                return new long[] {1, now};
+            }
+            state[0] += 1;
+            state[1] = now;
+            return state;
+        });
     }
 
     private void redirectToDashboard(HttpServletRequest request, HttpServletResponse response, String role)

@@ -101,6 +101,9 @@
                                                 <span class="nav-user-name"><c:out value="${sessionScope.userName}"/></span>
                                                 <span class="nav-user-role">${sessionScope.userRole == 'ADMIN' ? 'Administrator' : 'Student'}</span>
                                             </span>
+                                            <a class="icon-btn icon-btn--quiet" href="${ctx}/account/password" aria-label="Change password" title="Change password">
+                                                <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+                                            </a>
                                             <form method="post" action="${ctx}/logout" class="logout-form">
                                                 <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">
                                                 <button class="icon-btn icon-btn--quiet" type="submit" aria-label="Sign out" title="Sign out">
@@ -159,6 +162,11 @@
                            aria-current="${fn:contains(requestUri, '/admin/results') ? 'page' : 'false'}">
                             <svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>
                             <span>Results</span>
+                        </a>
+                        <a class="sidebar-link ${fn:contains(requestUri, '/admin/users') ? 'is-active' : ''}"
+                           href="${ctx}/admin/users">
+                            <svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>
+                            <span>Users</span>
                         </a>
                     </nav>
                     <a class="btn btn-primary sidebar-cta" href="${ctx}/admin/questions/new">

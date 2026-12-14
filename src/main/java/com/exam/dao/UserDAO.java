@@ -67,6 +67,44 @@ public class UserDAO {
         throw new SQLException("User insert did not return an id");
     }
 
+    public java.util.List<User> findAll() throws SQLException {
+        String sql = "SELECT u.id, u.name, u.email, u.password_hash, u.role, u.grade_id, g.label AS grade_label "
+                + "FROM users u LEFT JOIN grades g ON g.id = u.grade_id ORDER BY u.role, u.name";
+        java.util.List<User> users = new java.util.ArrayList<>();
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                users.add(map(resultSet));
+            }
+        }
+        return users;
+    }
+
+    public boolean updatePassword(int userId, String passwordHash) throws SQLException {
+        String sql = "UPDATE users SET password_hash = ? WHERE id = ?";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, passwordHash);
+            statement.setInt(2, userId);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    public boolean updateGrade(int userId, Integer gradeId) throws SQLException {
+        String sql = "UPDATE users SET grade_id = ? WHERE id = ?";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            if (gradeId == null) {
+                statement.setObject(1, null);
+            } else {
+                statement.setInt(1, gradeId);
+            }
+            statement.setInt(2, userId);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
     public int countStudents() throws SQLException {
         String sql = "SELECT COUNT(*) FROM users WHERE role = 'STUDENT'";
         try (Connection connection = DBConnection.getConnection();

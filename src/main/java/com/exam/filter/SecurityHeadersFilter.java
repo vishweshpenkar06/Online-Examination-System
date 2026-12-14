@@ -30,9 +30,7 @@ public class SecurityHeadersFilter implements Filter {
         httpResponse.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
         httpResponse.setHeader("Cross-Origin-Opener-Policy", "same-origin");
 
-        if (httpRequest.isSecure()) {
-            httpResponse.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-        }
+        httpResponse.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
 
         String path = httpRequest.getRequestURI().substring(httpRequest.getContextPath().length());
         boolean asset = path.startsWith("/assets/") || path.startsWith("/webjars/")
