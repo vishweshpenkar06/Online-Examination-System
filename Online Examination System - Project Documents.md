@@ -4,9 +4,19 @@
 
 Dec 14, 2026 · @Vishwesh
 
+## Current shipped system (added after the original plan)
+
+- **Product:** Classes 1–12 catalogue (Foundation 1–5, Middle 6–8, Secondary 9–10, Senior Secondary 11–12), admin-built subject papers, configurable rules (duration, attempts, pass %, negative marking, shuffling, result visibility, schedule windows).
+- **Exam runtime:** start/instructions page, persistent DB-backed attempts with autosave/resume, question snapshot at start, server-side deadline/scoring, flag-for-review, and result reports with explanations/topic performance.
+- **Admin:** dashboard, question bank (grade/subject/topic/difficulty/marks/explanation/status), exam builder, taxonomy (subjects/topics/grade mapping), users (class updates), results analytics + CSV export.
+- **Data:** 11 tables in `db/schema.sql` — `grades`, `subjects`, `grade_subjects`, `topics`, `users`, `questions`, `exams`, `exam_questions`, `exam_sessions`, `results`, `result_answers`. Fresh installs use `db/schema.sql` + `db/seed.sql`; older databases use the one-time scripts in `db/migrate-*.sql` (in order, once each, after a backup).
+- **Platform:** HikariCP pooling, paginated admin lists, transactional exam/attempt writes, login throttling + CSRF rotation on login, signed-in password change; still no email-based forgot-password delivery.
+- **Ops:** `GET /health`, GitHub Actions CI with ephemeral MySQL, JaCoCo reporting, hardened `scripts/deploy.sh` (WAR backup, health check, rollback).
+- **Seed content:** 12 grades, 14 subjects, 30 questions, 14 published exams (including the legacy Class 12 Java/OOP paper).
+
 ## 1. PRD: Product Requirements
 
-ExamPortal is a web app where an admin manages multiple-choice questions and students take an exam and see their score immediately. It is an Advanced Java mini project. The name is a placeholder.
+ExamPortal is a web app where an admin manages grade-wise, subject-wise MCQ papers and students take an exam and see their score report immediately. It began as an Advanced Java mini project; the shipped system covers Classes 1–12 (see the current-system note above).
 
 **Problem:** paper MCQ tests are slow to mark, and students wait for results.
 
@@ -23,6 +33,9 @@ ExamPortal is a web app where an admin manages multiple-choice questions and stu
 | F5 | Result calculation | The server calculates marks on submission |
 | F6 | Result display | Student sees score and the correct answer for each question |
 | F7 | Database | Students, questions and results persist in MySQL |
+| F8 | Grade/subject catalogue | Students only see published papers for their class; admins manage grades, subjects, and topics |
+| F9 | Exam builder | Admins compose papers with duration, attempts, pass mark, negative marking, shuffling, and result visibility |
+| F10 | Attempts & reports | In-progress attempts autosave/resume; submitted snapshots drive score, explanations, and topic feedback |
 
 ### User stories
 
@@ -30,16 +43,16 @@ ExamPortal is a web app where an admin manages multiple-choice questions and stu
 - As a student, I want to register myself, so that my result is saved under my name.
 - As a student, I want to review my answers, so that I learn from mistakes.
 
-### Exam rules (assumed, confirm with your teacher)
+### Exam rules (current shipped behaviour)
 
-- There is one exam made of all questions in the bank.
-- Each question carries 1 mark, with no negative marking.
-- An unanswered question scores 0.
-- Each student gets one attempt.
+- Exams are admin-built papers scoped to one grade + subject, composed from published questions for that pair.
+- Marks, negative marking, duration, attempts, pass %, shuffling, result visibility, and schedule windows are configured per exam.
+- An unanswered question scores 0; wrong answers deduct the exam's configured negative marking (overall score floored at 0).
+- Attempt limits are enforced server-side; in-progress attempts persist in `exam_sessions` and can resume until their deadline.
 
-### Nice to have, only after F1 to F7 work
+### Nice to have at original planning time (now implemented)
 
-Exam timer, random question order, subject-wise exams, admin view of all results.
+Exam timer, random question order, subject-wise exams, and admin view of all results have since shipped. Still out of scope: subjective answers, media questions, payments, proctoring, and multi-school tenancy.
 
 ### Success measure
 
@@ -55,8 +68,8 @@ The app is a server-rendered Java web application in MVC style, packaged as one 
 | Web | Jakarta Servlets 6.0, JSP 3.1, JSTL 3.0 |
 | Server | Apache Tomcat 10.1 |
 | Database | MySQL 8.4 |
-| Data access | JDBC with MySQL Connector/J, no ORM |
-| Frontend | HTML, CSS, Bootstrap 5 |
+| Data access | JDBC with MySQL Connector/J + HikariCP pooling, no ORM |
+| Frontend | HTML, custom CSS design system (base + pages), Bootstrap 5 (nav collapse), vanilla JS |
 | Passwords | BCrypt (jBCrypt) |
 | Build | Maven |
 
@@ -67,18 +80,20 @@ The app is a server-rendered Java web application in MVC style, packaged as one 
 ```text
 online-exam/
   pom.xml
-  db/schema.sql
+  db/schema.sql, seed.sql, migrate-*.sql (one-time, in order)
   src/main/java/com/exam/
-    model/        User, Question, Result, ResultAnswer
-    dao/          UserDAO, QuestionDAO, ResultDAO
-    service/      AuthService, ExamService
-    controller/   one servlet per feature
-    filter/       AuthFilter, CsrfFilter
-    util/         DBConnection, PasswordUtil, AppStartupListener
+    model/        User, Grade, Subject, Topic, Question, Exam, ExamSession, Result, ResultAnswer
+    dao/          User, Taxonomy, Question, Exam, ExamSession, Result DAOs (pooled JDBC)
+    service/      Auth, Taxonomy, Question, ExamAdmin, Exam, ExamSession services
+    controller/   one servlet per route family (see README route table)
+    filter/       SecurityHeadersFilter, AuthFilter, CsrfFilter
+    util/         DBConnection (Hikari), PasswordUtil, ValidationUtil, SessionKeys, AppStartupListener
   src/main/webapp/
-    assets/css/style.css
+    assets/css/   base.css + pages.css (style.css kept as an import shim)
+    assets/js/    theme-init, app, exam, question-editor, taxonomy, exam-builder
+    assets/fonts/ self-hosted Inter/Fraunces (+ OFL licenses)
     WEB-INF/web.xml
-    WEB-INF/views/   auth/, admin/, student/, common/, error/
+    WEB-INF/views/   auth/, account/, admin/, student/, common/, error/
 ```
 
 ### Coding rules
@@ -98,18 +113,30 @@ One login page serves both roles and sends each user to their own dashboard.
 | URL | Method | Access | Purpose |
 | --- | --- | --- | --- |
 | `/` | GET | Public | Home with Login and Register |
-| `/register` | GET, POST | Public | Student sign-up |
+| `/health` | GET | Public | Liveness/DB health check (`ok`) |
+| `/register` | GET, POST | Public | Student sign-up (includes class) |
 | `/login` | GET, POST | Public | Login for both roles |
 | `/logout` | POST | Logged in | End the session |
-| `/admin/dashboard` | GET | Admin | Question and student counts |
-| `/admin/questions` | GET | Admin | Question list |
+| `/account/password` | GET, POST | Logged in | Change password |
+| `/admin/dashboard` | GET | Admin | Question, student, and exam counts |
+| `/admin/questions` | GET | Admin | Question list (grade/subject/status filters, paginated) |
 | `/admin/questions/new` | GET, POST | Admin | Add a question |
 | `/admin/questions/edit?id=` | GET, POST | Admin | Update a question |
-| `/admin/questions/delete` | POST | Admin | Delete after confirmation |
-| `/student/dashboard` | GET | Student | Start exam or view result |
-| `/student/exam` | GET | Student | Question paper |
-| `/student/exam/submit` | POST | Student | Score and save |
-| `/student/result` | GET | Student | Own score and answer review |
+| `/admin/questions/delete` | POST | Admin | Archive after confirmation |
+| `/admin/exams` | GET | Admin | Exam paper list (paginated) |
+| `/admin/exams/new` | GET, POST | Admin | Build an exam paper |
+| `/admin/exams/edit?id=` | GET, POST | Admin | Edit rules/questions |
+| `/admin/exams/delete` | POST | Admin | Archive after confirmation |
+| `/admin/taxonomy` | GET, POST | Admin | Subjects, grade mapping, topics |
+| `/admin/taxonomy-data` | GET | Admin | JSON for cascading selects |
+| `/admin/results` | GET | Admin | Results analytics (+ `?export=csv`) |
+| `/admin/users` | GET, POST | Admin | User list and student class updates |
+| `/student/dashboard` | GET | Student | Class catalogue, resume, latest results |
+| `/student/exam/start?examId=` | GET, POST | Student | Instructions page / start-or-resume attempt |
+| `/student/exam` | GET | Student | Resume in-progress attempt or redirect to catalogue |
+| `/student/exam/save` | POST | Student | Autosave answers/flags/current index |
+| `/student/exam/submit` | POST | Student | Score and save attempt |
+| `/student/result` | GET | Student | Own score report and answer review (per result mode) |
 
 ### Errors and edge cases
 
@@ -119,39 +146,41 @@ One login page serves both roles and sends each user to their own dashboard.
 | Email already registered | Show the error on the form, keep name and email |
 | Page opened without login | Redirect to `/login` |
 | Student opens an admin page | 403 page |
-| Question bank is empty | Disable Start Exam and explain why |
-| Exam already attempted | Redirect to `/student/result` |
-| Double submit | Save only the first submission |
-| Session expired during exam | Redirect to `/login`; nothing is saved |
+| Question bank is empty for a grade/subject | Show an empty catalogue state; admin must publish questions/papers first |
+| Exam already attempted (limit reached) | Catalogue shows “View latest result”; start redirects to that result |
+| Double submit | Attempt allocation happens inside the save transaction; unique `(exam_id, student_id, attempt_no)` plus max-attempt checks reject duplicates |
+| Session expired during exam | In-progress attempt persists in `exam_sessions`; re-login and resume from the catalogue/start page (deadline still enforced) |
+| Exam expired / out of window / wrong grade | Start and submit both re-validate server-side and redirect with a notice (`expired`, `noExam`, `wrongGrade`) |
+| Hidden/score-only result mode | Result page shows only what the exam allows (no answer review) |
 | Unknown page or server error | Friendly 404 or 500 page, no stack trace |
 
 ## 4. UI/UX Design Brief
 
-The look is clean, light and academic, built mostly from standard Bootstrap 5 components so it stays consistent with little CSS.
+The shipped look is a premium scholastic system: deep-green/ink surfaces, paper background, brass accent, serif display type, report-card hierarchy (title → lede → content), and quiet app screens. Bootstrap remains only for the responsive nav collapse; components are custom CSS.
 
 | Element | Choice |
 | --- | --- |
-| Theme | Light, page background `#F8FAFC`, cards white |
-| Primary colour | `#1D4ED8` |
-| Correct / wrong | `#15803D` / `#B91C1C`, always with a text label |
-| Text | `#0F172A`, muted `#64748B` |
-| Font | Inter, falling back to system sans-serif |
-| Radius and spacing | 8 px corners, 8 px spacing steps |
-| Layout | Top navbar, centred container, mobile friendly |
+| Theme | Light paper `#EEF3EF` with white surfaces; dark theme via `[data-theme="dark"]` (deep green-black) |
+| Primary colour | Deep green `#166534` (brass `#E7C36A` only on dark panels) |
+| Correct / wrong | Teal/green vs danger red, always with text labels and icons |
+| Text | Ink `#10201A`, muted `#4F6459` (AA-oriented on paper) |
+| Font | Self-hosted Inter (UI) + Fraunces (display), OFL-licensed |
+| Layout | Sticky header, admin sidebar shell, centred page-width container, mobile-first catalogues/tables |
 
 ### Screen layouts
 
-- **Home, login, register:** one centred card, labels above fields.
-- **Admin dashboard:** two count cards and a Manage Questions button.
-- **Question list:** table with number, question, correct option, Edit and Delete.
-- **Question form:** question text, four option fields, a radio for the correct one.
-- **Student dashboard:** greeting and one main button, Start Exam or View Result.
-- **Exam:** one card per question with radio options, Submit at the end with a confirm box.
-- **Result:** large score and percentage, then each question with the chosen and correct answers.
+- **Home:** hero with live sample question, subject chips, expectations, CTA panel.
+- **Login/register:** split brand panel + form panel; register includes class select, password strength, per-field errors.
+- **Admin dashboard:** stat cards (questions/students/exam papers), recently added questions, readiness checklist.
+- **Question list/form:** filterable paginated table; editor with grade/subject/topic cascade and live student preview.
+- **Exam builder:** rules form + searchable, reorderable question pool with selected count/total marks.
+- **Student dashboard:** latest attempt hero, history, grade catalogue cards with attempts-left and Resume/Start.
+- **Exam:** start/instructions page, then one-question wizard with progress, map, flag/clear, autosave, timer, review step, and confirm dialog.
+- **Result:** score panel (marks + %), topic performance, filterable answer review with explanations, print stylesheet.
 
 ## 5. Backend Schema
 
-Four tables cover the system. A result keeps its own copy of each question, so editing or deleting a question never changes an old result.
+Originally four tables covered the system. The current schema (`db/schema.sql`) has 11 tables: `grades`, `subjects`, `grade_subjects`, `topics`, `users`, `questions`, `exams`, `exam_questions`, `exam_sessions`, `results`, and `result_answers`. A submitted result keeps its own copy of each question (text, options, correct answer, explanation, marks), so later edits never change an old result. The original four-table SQL below is retained for history; use `db/schema.sql` for installs.
 
 ```sql
 CREATE DATABASE IF NOT EXISTS online_exam CHARACTER SET utf8mb4;
@@ -203,20 +232,20 @@ CREATE TABLE result_answers (
 
 ### Authentication and security rules
 
-- Store only BCrypt hashes. `AppStartupListener` creates the admin from the environment variables if none exists.
-- Registration always creates a `STUDENT`; ignore any role sent by the browser.
-- On login, call `request.changeSessionId()` and store the user id and role in the session.
-- `AuthFilter` checks the role for every `/admin/*` and `/student/*` request.
-- Every POST form carries a CSRF token checked by `CsrfFilter`.
-- Print user text with `<c:out>` to prevent script injection.
-- Set the session timeout to 60 minutes.
+- Store only BCrypt hashes. `AppStartupListener` creates the admin from the environment variables only if that email does not already exist (later env changes do not rotate the password).
+- Registration always creates a `STUDENT` with a chosen grade; ignore any role sent by the browser.
+- On login, call `request.changeSessionId()`, store user id/role/grade in the session, and rotate the CSRF token. Failed logins are throttled per IP+email (5 failures → 15-minute lockout, in-memory).
+- `AuthFilter` checks the role for every `/admin/*`, `/student/*`, `/account/*`, and `/logout` request.
+- Every POST form carries a CSRF token checked by `CsrfFilter` (constant-time compare). Autosave posts send the same token as form data.
+- Print user text with `<c:out>` to prevent script injection. Session cookies are HttpOnly, Secure, and SameSite=Lax; timeout is 60 minutes.
+- Signed-in users can change passwords at `/account/password`; there is no email-based forgot-password flow yet.
 
 ### Exam scoring
 
-1. On start, save the list of questions in the session. Send no correct answers to the browser.
-2. On submit, compare each choice with that saved list.
-3. Insert the result and its answers in one JDBC transaction.
-4. The unique `student_id` blocks a second attempt.
+1. On start, create/resume a DB-backed `exam_sessions` row containing an encoded question snapshot (order/options as shown to that student). Send no correct answers to the browser.
+2. Autosave writes selections/flags/current index to that row; the server deadline comes from the row, not the browser clock.
+3. On submit, re-validate published/window/grade/deadline, score from the snapshot (marks + configured negative marking, floored at 0), and insert result + answers in one JDBC transaction. Attempt numbers are allocated inside that transaction under an exam-row lock.
+4. The unique `(exam_id, student_id, attempt_no)` constraint plus per-exam `max_attempts` enforces attempt limits.
 
 ## 6. Implementation Plan
 
@@ -230,25 +259,28 @@ Build in six phases and test each one before starting the next.
 | 4. Admin | Dashboard and question add, edit, delete | Changes appear in MySQL |
 | 5. Exam | Question paper, scoring, result review | Scores match for all right, all wrong and blank |
 | 6. Polish | Bootstrap styling, validation, error pages, README | Full demo from an empty database |
+| 7. Catalogue expansion | Grades/subjects/topics, exam builder, attempts, autosave/resume, analytics, CI/health | Grade-wise demo: register per class → catalogue → timed exam → report |
 
 ### Setup on Nobara Linux
 
 ```bash
-sudo dnf install java-25-openjdk-devel maven podman
-podman run -d --name exam-mysql -p 127.0.0.1:3306:3306 \
-  -e MYSQL_ROOT_PASSWORD=change_me docker.io/library/mysql:8.4
+sudo dnf install java-17-openjdk-devel maven podman
+podman run -d --name exam-mysql -p 127.0.0.1:3308:3306 \
+  -e MYSQL_ROOT_PASSWORD=change-me-root -e MYSQL_DATABASE=online_exam \
+  -e MYSQL_USER=exam -e MYSQL_PASSWORD=change-me docker.io/library/mysql:8.4
 # wait about 30 seconds for MySQL to start
-podman exec -i exam-mysql mysql -uroot -pchange_me < db/schema.sql
+podman exec -i exam-mysql mysql -uroot -pchange-me-root online_exam < db/schema.sql
+podman exec -i exam-mysql mysql -uroot -pchange-me-root online_exam < db/seed.sql
 ```
 
-Download Tomcat 10.1 from [tomcat.apache.org](https://tomcat.apache.org/download-10.cgi). Set the variables in `bin/setenv.sh`, run `mvn clean package`, copy the WAR to `webapps/`, then run `bin/startup.sh`.
+Download Tomcat 10.1 from [tomcat.apache.org](https://tomcat.apache.org/download-10.cgi). Set the variables in `bin/setenv.sh` (see README Local setup, including `MYSQL_ROOT_PASSWORD`), run `./mvnw -B verify`, then deploy with `./scripts/deploy.sh` (backs up the WAR, waits for `/health`, rolls back on failure) or copy the WAR manually and verify `GET /health` returns `ok`.
 
 ### Final checklist
 
-- [ ] All 7 functional requirements work
-- [ ] No plain-text passwords in the database or code
-- [ ] No scriptlets in JSPs
-- [ ] README with setup steps and screenshots
+- [x] Core functional requirements work (plus grade/subject catalogue, exam builder, autosave/resume, analytics)
+- [x] No plain-text passwords in the database or code
+- [x] No scriptlets in JSPs
+- [x] README with setup steps, routes, migrations, and screenshots
 
 ### Prompt for your AI coding agent
 
