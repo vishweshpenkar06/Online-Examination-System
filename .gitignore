@@ -6,4 +6,12 @@ target/
 .vscode/
 .DS_Store
 .env
+.env.*
+*.env.local
 setenv.sh
+*.pem
+*.key
+logs/
+.classpath
+.project
+.serena/

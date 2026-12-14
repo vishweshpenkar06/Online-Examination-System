@@ -35,7 +35,7 @@ public class SecurityHeadersFilter implements Filter {
         String path = httpRequest.getRequestURI().substring(httpRequest.getContextPath().length());
         boolean asset = path.startsWith("/assets/") || path.startsWith("/webjars/")
                 || path.equals("/favicon.ico");
-        httpResponse.setHeader("Cache-Control", asset ? "public, max-age=3600" : "no-store");
+        httpResponse.setHeader("Cache-Control", asset ? "public, max-age=0, must-revalidate" : "no-store");
 
         chain.doFilter(request, response);
     }

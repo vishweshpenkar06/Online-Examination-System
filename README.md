@@ -174,6 +174,8 @@ Or use the helper:
 ./scripts/deploy.sh
 ```
 
+The deploy helper backs up the previous `ROOT.war`, waits for `/health`, and rolls back if the health check fails. GitHub Actions (`.github/workflows/ci.yml`) runs the test suite against an ephemeral MySQL 8.4 service and uploads the JaCoCo report.
+
 Open <http://localhost:8080/>.
 
 ### Database helper
@@ -189,6 +191,7 @@ The helper reads `EXAM_ENV_FILE` (default: `~/opt/exam/env.sh`) and loads `db/sc
 | Method | Path | Access |
 | --- | --- | --- |
 | GET | `/` | Public |
+| GET | `/health` | Public |
 | GET/POST | `/register` | Public |
 | GET/POST | `/login` | Public |
 | POST | `/logout` | Signed-in users |

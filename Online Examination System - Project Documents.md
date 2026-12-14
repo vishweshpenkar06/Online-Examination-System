@@ -1,5 +1,7 @@
 # Online Examination System - Project Documents
 
+> Historical planning document. The shipped application has since expanded to grade-wise/subject-wise exams for Classes 1–12; see `README.md` for the current routes, schema, and setup.
+
 Dec 14, 2026 · @Vishwesh
 
 ## 1. PRD: Product Requirements
