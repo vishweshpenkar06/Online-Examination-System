@@ -79,12 +79,87 @@ JOIN subjects s ON s.slug = 'computer-science'
 LEFT JOIN topics tp ON tp.grade_id = g.id AND tp.subject_id = s.id AND tp.name = 'Java & OOP'
 WHERE NOT EXISTS (SELECT 1 FROM questions existing WHERE existing.question_text = q.question_text AND existing.grade_id = g.id AND existing.subject_id = s.id);
 
-INSERT IGNORE INTO exams (title, instructions, grade_id, subject_id, duration_minutes, max_attempts, pass_percent, negative_marking, shuffle_questions, shuffle_options, result_mode, status)
+INSERT INTO exams (title, instructions, grade_id, subject_id, duration_minutes, max_attempts, pass_percent, negative_marking, shuffle_questions, shuffle_options, result_mode, status)
 SELECT 'Java & OOP Fundamentals', 'Answer every question carefully. This legacy exam was migrated from the original single-paper system.', g.id, s.id, NULL, 1, 40, 0, 0, 0, 'IMMEDIATE', 'PUBLISHED'
-FROM grades g JOIN subjects s ON s.slug = 'computer-science' WHERE g.class_no = 12;
+FROM grades g JOIN subjects s ON s.slug = 'computer-science' WHERE g.class_no = 12
+  AND NOT EXISTS (SELECT 1 FROM exams e WHERE e.title = 'Java & OOP Fundamentals');
 
 INSERT IGNORE INTO exam_questions (exam_id, question_id, position_no, marks)
 SELECT e.id, q.id, ROW_NUMBER() OVER (ORDER BY q.id), q.marks
 FROM exams e
 JOIN questions q ON q.grade_id = e.grade_id AND q.subject_id = e.subject_id AND q.status = 'PUBLISHED'
 WHERE e.title = 'Java & OOP Fundamentals';
+
+-- Sample catalogue content: at least one published paper per stage.
+INSERT IGNORE INTO topics (grade_id, subject_id, name)
+SELECT g.id, s.id, t.topic_name
+FROM (SELECT 3 AS class_no, 'english' AS slug, 'Vocabulary' AS topic_name
+      UNION ALL SELECT 3, 'mathematics', 'Number Operations'
+      UNION ALL SELECT 3, 'environmental-studies', 'Plants Around Us'
+      UNION ALL SELECT 7, 'mathematics', 'Fractions'
+      UNION ALL SELECT 7, 'science', 'Photosynthesis'
+      UNION ALL SELECT 7, 'social-science', 'Maps and Government'
+      UNION ALL SELECT 10, 'mathematics', 'Quadratic Equations'
+      UNION ALL SELECT 10, 'science', 'Acids and Bases'
+      UNION ALL SELECT 10, 'english', 'Grammar'
+      UNION ALL SELECT 12, 'physics', 'Units and Measurement') t
+JOIN grades g ON g.class_no = t.class_no
+JOIN subjects s ON s.slug = t.slug;
+
+INSERT INTO questions (question_text, option_a, option_b, option_c, option_d, correct_option, grade_id, subject_id, topic_id, difficulty, marks, explanation, status)
+SELECT q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option,
+       g.id, s.id, tp.id, q.difficulty, q.marks, q.explanation, 'PUBLISHED'
+FROM (
+    SELECT 3 AS class_no, 'english' AS subject_slug, 'Vocabulary' AS topic_name, 'EASY' AS difficulty, 1 AS marks,
+           'Which word is the opposite of happy?' AS question_text, 'joyful' AS option_a, 'sad' AS option_b, 'bright' AS option_c, 'kind' AS option_d, 'B' AS correct_option,
+           'Opposite means reverse meaning, so sad is opposite to happy.' AS explanation
+    UNION ALL SELECT 3, 'english', 'Vocabulary', 'EASY', 1,
+           'Choose the correct spelling:', 'becouse', 'because', 'becuse', 'bekause', 'B', 'Because is spelled b-e-c-a-u-s-e.'
+    UNION ALL SELECT 3, 'mathematics', 'Number Operations', 'EASY', 1,
+           'What is 27 + 15?', '32', '42', '52', '41', 'B', '27 + 15 = 42.'
+    UNION ALL SELECT 3, 'mathematics', 'Number Operations', 'EASY', 1,
+           'Which number is even?', '7', '9', '12', '15', 'C', '12 divides exactly by 2.'
+    UNION ALL SELECT 3, 'environmental-studies', 'Plants Around Us', 'EASY', 1,
+           'Which part of a plant makes food?', 'Root', 'Leaf', 'Flower', 'Stem', 'B', 'Leaves use sunlight to make food.'
+    UNION ALL SELECT 7, 'mathematics', 'Fractions', 'MEDIUM', 2,
+           'What is 3/4 + 1/4?', '1/2', '1', '4/4 is wrong', '2/8', 'B', '3/4 + 1/4 = 4/4 = 1.'
+    UNION ALL SELECT 7, 'science', 'Photosynthesis', 'MEDIUM', 1,
+           'Which gas do plants take in for photosynthesis?', 'Oxygen', 'Carbon dioxide', 'Nitrogen', 'Hydrogen', 'B', 'Plants absorb carbon dioxide for photosynthesis.'
+    UNION ALL SELECT 7, 'social-science', 'Maps and Government', 'MEDIUM', 1,
+           'Which direction is opposite to north?', 'East', 'West', 'South', 'Up', 'C', 'South is opposite to north.'
+    UNION ALL SELECT 10, 'mathematics', 'Quadratic Equations', 'MEDIUM', 2,
+           'What is one root of x^2 - 5x + 6 = 0?', '2', '5', '-6', '0', 'A', '(x - 2)(x - 3) = 0 gives roots 2 and 3.'
+    UNION ALL SELECT 10, 'science', 'Acids and Bases', 'MEDIUM', 1,
+           'Which solution is basic?', 'Lemon juice', 'Vinegar', 'Soap solution', 'Rainwater', 'C', 'Soap solution is basic in nature.'
+    UNION ALL SELECT 10, 'english', 'Grammar', 'MEDIUM', 1,
+           'Choose the sentence with correct subject-verb agreement:', 'The team are ready.', 'The team is ready.', 'The team were ready yesterday.', 'The team be ready.', 'B', 'Team is treated as singular here, so is is correct.'
+    UNION ALL SELECT 12, 'physics', 'Units and Measurement', 'HARD', 2,
+           'Which unit measures electric current?', 'Volt', 'Ohm', 'Ampere', 'Watt', 'C', 'Electric current is measured in amperes.'
+) q
+JOIN grades g ON g.class_no = q.class_no
+JOIN subjects s ON s.slug = q.subject_slug
+LEFT JOIN topics tp ON tp.grade_id = g.id AND tp.subject_id = s.id AND tp.name = q.topic_name
+WHERE NOT EXISTS (
+    SELECT 1 FROM questions existing
+    WHERE existing.question_text = q.question_text AND existing.grade_id = g.id AND existing.subject_id = s.id
+);
+
+INSERT INTO exams (title, instructions, grade_id, subject_id, duration_minutes, max_attempts, pass_percent, negative_marking, shuffle_questions, shuffle_options, result_mode, status)
+SELECT sample.title, sample.instructions, g.id, s.id, sample.duration_minutes, sample.max_attempts, sample.pass_percent, sample.negative_marking, sample.shuffle_questions, sample.shuffle_options, 'IMMEDIATE', 'PUBLISHED'
+FROM (
+    SELECT 'Class 3 English Basics' AS title, 'Answer every question. Read each word carefully.' AS instructions, 3 AS class_no, 'english' AS subject_slug, NULL AS duration_minutes, 3 AS max_attempts, 50 AS pass_percent, 0 AS negative_marking, 0 AS shuffle_questions, 0 AS shuffle_options
+    UNION ALL SELECT 'Class 3 Maths Sprint', 'Short practice paper. Show your thinking before choosing.', 3, 'mathematics', 10, 3, 50, 0, 0, 0
+    UNION ALL SELECT 'Class 3 EVS Plants', 'Choose the best answer for each plant question.', 3, 'environmental-studies', NULL, 3, 50, 0, 0, 0
+    UNION ALL SELECT 'Class 7 Fractions', 'Mixed foundation paper. Wrong answers have no negative marking in this sample.', 7, 'mathematics', 15, 2, 40, 0, 1, 0
+    UNION ALL SELECT 'Class 10 Acids and Bases', 'Board-style sampler across maths, science, and English grammar.', 10, 'science', 20, 1, 40, 0, 1, 0
+    UNION ALL SELECT 'Class 12 Physics Units', 'Senior-secondary physics check on units and measurement.', 12, 'physics', 10, 1, 40, 0, 0, 0
+) sample
+JOIN grades g ON g.class_no = sample.class_no
+JOIN subjects s ON s.slug = sample.subject_slug
+WHERE NOT EXISTS (SELECT 1 FROM exams e WHERE e.title = sample.title);
+
+INSERT IGNORE INTO exam_questions (exam_id, question_id, position_no, marks)
+SELECT e.id, q.id, ROW_NUMBER() OVER (PARTITION BY e.id ORDER BY q.id), q.marks
+FROM exams e
+JOIN questions q ON q.grade_id = e.grade_id AND q.subject_id = e.subject_id AND q.status = 'PUBLISHED'
+WHERE e.title IN ('Class 3 English Basics','Class 3 Maths Sprint','Class 3 EVS Plants','Class 7 Fractions','Class 10 Acids and Bases','Class 12 Physics Units');

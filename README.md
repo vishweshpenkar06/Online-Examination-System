@@ -1,17 +1,19 @@
 # Online Examination System
 
-A Jakarta EE exam portal for Java and object-oriented programming. Students register, take a ten-question multiple-choice exam once, and review their score with per-question feedback. Administrators manage the question bank.
+A Jakarta EE exam portal for Classes 1–12. Students register with a class, choose grade-wise subject papers, and review score reports with explanations and topic feedback. Administrators manage grades, subjects, topics, questions, exam papers, rules, publishing, and results analytics.
 
 ## Features
 
-- Student registration and login with BCrypt password hashing
-- Admin login with a dedicated dashboard
-- Create, edit, and delete exam questions
-- Ten-question exam with one attempt per student
-- One-question-at-a-time exam wizard with progress, question map, and review step
-- Server-side scoring and transactional result storage
-- Answer review showing the selected answer and the correct answer, with filters and print support
-- Responsive light/dark interface using self-hosted Inter and Fraunces fonts
+- Student registration with class selection and BCrypt password hashing
+- Grade-wise catalogue for Classes 1–12: Foundation (1–5), Middle (6–8), Secondary (9–10), and Senior Secondary (11–12)
+- Admin-managed subjects, grade-subject mapping, and topics
+- Question bank with grade, subject, topic, difficulty, marks, explanation, and draft/published/archived status
+- Admin exam builder for published papers with duration, attempts, pass mark, negative marking, shuffling, result visibility, and schedule windows
+- One-question-at-a-time exam wizard with timer, progress, question map, flag/review flow, and submit confirmation
+- Server-side scoring and transactional attempt/result snapshots
+- Result reports with score, pass status, filters, explanations, topic performance, and print support
+- Admin results analytics by grade, subject, and exam
+- Responsive light/dark premium scholastic interface using self-hosted Inter and Fraunces fonts
 - CSRF protection, security headers, session fixation protection, and role-based access control
 
 ## Screenshots
@@ -65,7 +67,7 @@ src/main/java/com/exam/
   controller/   Servlet controllers
   dao/          JDBC data access
   filter/       Security headers, authentication, CSRF
-  model/        User, Question, Result, ResultAnswer
+  model/        User, Grade, Subject, Topic, Question, Exam, Result, ResultAnswer
   service/      Business logic and validation
   util/         Database, password, validation, startup helpers
 src/main/webapp/
@@ -105,7 +107,19 @@ podman exec -i exam-mysql mysql -uroot -p'change-me-root' online_exam < db/schem
 podman exec -i exam-mysql mysql -uroot -p'change-me-root' online_exam < db/seed.sql
 ```
 
-The seed file contains ten Java/OOP questions. It does not contain any user accounts.
+The seed file contains the Class 1–12 catalogue taxonomy, sample published papers for multiple stages/subjects, and the legacy Class 12 Java/OOP paper. It does not contain any user accounts.
+
+For an existing pre-catalogue database, run the one-time migration once instead of reloading the schema:
+
+```bash
+podman exec -i exam-mysql mysql -uroot -p'change-me-root' online_exam < db/migrate-grade-subject-exams.sql
+```
+
+Then load the updated seed content if needed:
+
+```bash
+podman exec -i exam-mysql mysql -uroot -p'change-me-root' online_exam < db/seed.sql
+```
 
 ### 2. Configure environment variables
 
@@ -183,12 +197,19 @@ The helper reads `EXAM_ENV_FILE` (default: `~/opt/exam/env.sh`) and loads `db/sc
 | GET/POST | `/admin/questions/new` | Admin |
 | GET/POST | `/admin/questions/edit` | Admin |
 | POST | `/admin/questions/delete` | Admin |
+| GET | `/admin/exams` | Admin |
+| GET/POST | `/admin/exams/new` | Admin |
+| GET/POST | `/admin/exams/edit` | Admin |
+| POST | `/admin/exams/delete` | Admin |
+| GET/POST | `/admin/taxonomy` | Admin |
+| GET | `/admin/results` | Admin |
 | GET | `/student/dashboard` | Student |
+| GET | `/student/exam/start?examId={id}` | Student |
 | GET | `/student/exam` | Student |
 | POST | `/student/exam/submit` | Student |
 | GET | `/student/result` | Student |
 
-All state-changing requests require a CSRF token. Students can attempt the exam only once; the database enforces the uniqueness constraint.
+All state-changing requests require a CSRF token. Attempt limits, timing windows, pass marks, and negative marking are configured per exam and enforced server-side; the database enforces one row per exam/student/attempt number.
 
 ## Security notes
 
@@ -203,10 +224,7 @@ All state-changing requests require a CSRF token. Students can attempt the exam 
 
 ## Limitations
 
-- Exactly one attempt per student
-- No time limit or timer
-- No question randomization
-- No subject/category management
-- No administrator view of all student results
-
-These are intentional scope limits for the project.
+- Multiple-choice questions only; no subjective answers, media questions, payments, or proctoring
+- One school deployment per database; no multi-school tenancy
+- Timer is enforced by server-side attempt limits and submission time calculation, but the browser countdown is the visible timer
+- Board/state syllabus taxonomy is seeded generically and should be adjusted by administrators for local requirements

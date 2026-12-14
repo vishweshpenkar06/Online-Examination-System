@@ -3014,6 +3014,33 @@ body {
     color: var(--color-deep-accent);
 }
 
+.result-hero .eyebrow,
+.exam-ready .eyebrow,
+.cta-panel .eyebrow {
+    color: var(--color-deep-accent);
+}
+
+.stat-card--accent .text-link {
+    color: var(--color-deep-accent);
+}
+
+.stat-card--accent .text-link:hover {
+    color: var(--color-on-deep);
+}
+
+.exam-catalogue-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .exam-catalogue-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .hero-title span {
     color: var(--color-cobalt);
 }

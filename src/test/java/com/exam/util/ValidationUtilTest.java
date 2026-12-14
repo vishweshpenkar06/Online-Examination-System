@@ -49,6 +49,14 @@ class ValidationUtilTest {
     }
 
     @Test
+    void registrationGradeIsValidatedWhenSupplied() {
+        assertTrue(ValidationUtil.validateRegistration(
+                "Asha Rao", "asha@example.com", "password123", "password123", 3).isEmpty());
+        assertTrue(ValidationUtil.validateRegistration(
+                "Asha Rao", "asha@example.com", "password123", "password123", 0).containsKey("gradeId"));
+    }
+
+    @Test
     void acceptsValidQuestion() {
         Map<String, String> errors = ValidationUtil.validateQuestion(
                 "What is Java?", "A language", "A coffee", "An island", "A tool", "A");

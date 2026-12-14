@@ -1,8 +1,12 @@
 package com.exam.service;
 
+import com.exam.dao.ExamDAO;
 import com.exam.dao.QuestionDAO;
 import com.exam.dao.ResultDAO;
+import com.exam.dao.TaxonomyDAO;
 import com.exam.dao.UserDAO;
+import com.exam.model.Exam;
+import com.exam.model.Grade;
 import com.exam.model.Question;
 import com.exam.model.Result;
 import com.exam.model.ResultAnswer;
@@ -28,6 +32,8 @@ class DaoIntegrationTest {
     private final UserDAO userDAO = new UserDAO();
     private final QuestionDAO questionDAO = new QuestionDAO();
     private final ResultDAO resultDAO = new ResultDAO();
+    private final TaxonomyDAO taxonomyDAO = new TaxonomyDAO();
+    private final ExamDAO examDAO = new ExamDAO();
 
     @Test
     void userDaoReadsAndWritesRows() throws Exception {
@@ -114,6 +120,22 @@ class DaoIntegrationTest {
         } finally {
             deleteUser(studentId);
         }
+    }
+
+    @Test
+    void taxonomyAndExamDaosReadSeedCatalogue() throws Exception {
+        List<Grade> grades = taxonomyDAO.findGrades();
+        assertEquals(12, grades.size());
+        Grade class12 = grades.stream().filter(grade -> grade.getClassNo() == 12).findFirst().orElseThrow();
+        assertFalse(taxonomyDAO.findSubjectsByGrade(class12.getId()).isEmpty());
+
+        List<Exam> exams = examDAO.findPublishedByGrade(class12.getId());
+        assertFalse(exams.isEmpty());
+        Exam javaExam = exams.stream()
+                .filter(exam -> "Java & OOP Fundamentals".equals(exam.getTitle()))
+                .findFirst()
+                .orElseThrow();
+        assertFalse(questionDAO.findForExam(javaExam.getId()).isEmpty());
     }
 
     private Question validQuestion(String text) {

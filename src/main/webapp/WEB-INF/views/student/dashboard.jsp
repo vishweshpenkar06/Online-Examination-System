@@ -25,7 +25,7 @@
                 <div class="result-hero-copy">
                     <p class="eyebrow">Latest attempt</p>
                     <h2 class="result-hero-title" id="latest-title"><c:out value="${not empty latestResult.examTitle ? latestResult.examTitle : 'Exam completed'}"/></h2>
-                    <p class="result-hero-lede">You scored ${latestResult.score} marks. Open the report to review answers and explanations where available.</p>
+                    <p class="result-hero-lede">You scored <fmt:formatNumber value="${latestResult.score}" maxFractionDigits="2"/> marks. Open the report to review answers and explanations where available.</p>
                     <p class="result-date">Submitted <fmt:formatDate value="${latestResult.submittedAt}" pattern="dd MMM yyyy, HH:mm"/></p>
                     <div class="result-hero-actions">
                         <a class="btn btn-primary" href="${ctx}/student/result?resultId=${latestResult.id}">View result<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
@@ -79,7 +79,7 @@
                 </div></div>
             </c:when>
             <c:otherwise>
-                <div class="student-grid">
+                <div class="exam-catalogue-grid">
                     <c:forEach items="${exams}" var="exam">
                         <article class="panel exam-catalogue-card subject-card subject-card--${exam.subjectSlug}">
                             <p class="eyebrow"><c:out value="${exam.subjectName}"/> · <c:out value="${exam.gradeLabel}"/></p>
@@ -87,7 +87,7 @@
                             <c:if test="${not empty exam.instructions}"><p class="panel-footnote"><c:out value="${exam.instructions}"/></p></c:if>
                             <dl class="summary-list">
                                 <div><dt>Questions</dt><dd>${exam.questionCount}</dd></div>
-                                <div><dt>Marks</dt><dd>${exam.maxMarks}</dd></div>
+                                <div><dt>Marks</dt><dd><fmt:formatNumber value="${exam.maxMarks}" maxFractionDigits="2"/></dd></div>
                                 <div><dt>Time</dt><dd>${exam.durationMinutes == null ? 'No limit' : exam.durationMinutes}</dd></div>
                                 <div><dt>Attempts used</dt><dd>${exam.attemptsUsed} / ${exam.maxAttempts}</dd></div>
                                 <div><dt>Pass mark</dt><dd>${exam.passPercent}%</dd></div>

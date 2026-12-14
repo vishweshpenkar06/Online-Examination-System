@@ -75,11 +75,48 @@ class ExamServiceTest {
     }
 
     @Test
+    void appliesMarksAndNegativeMarking() {
+        Question first = question(1, "A");
+        first.setMarks(2);
+        first.setExplanation("Because A");
+        first.setTopicName("Fractions");
+        Question second = question(2, "B");
+        second.setMarks(1);
+        Map<Integer, String> selections = Map.of(1, "A", 2, "A");
+
+        assertEquals(1.5, ExamService.scoreMarks(List.of(first, second), selections, 0.5));
+        List<ResultAnswer> answers = ExamService.buildAnswers(List.of(first, second), selections, 0.5);
+        assertEquals(2, answers.get(0).getMarksAwarded());
+        assertEquals(-0.5, answers.get(1).getMarksAwarded());
+        assertEquals("Because A", answers.get(0).getExplanation());
+        assertEquals("Fractions", answers.get(0).getTopicName());
+    }
+
+    @Test
+    void shuffleOptionsPreservesCorrectText() {
+        Question question = question(7, "C");
+        Question shuffled = ExamService.shuffleOptions(List.of(question)).get(0);
+
+        assertEquals(correctText(question), correctText(shuffled));
+        assertEquals(List.of(question.getOptionA(), question.getOptionB(), question.getOptionC(), question.getOptionD()).stream().sorted().toList(),
+                List.of(shuffled.getOptionA(), shuffled.getOptionB(), shuffled.getOptionC(), shuffled.getOptionD()).stream().sorted().toList());
+    }
+
+    @Test
     void normalizesOptionValues() {
         assertEquals("A", ExamService.normalizeOption(" a "));
         assertNull(ExamService.normalizeOption("AB"));
         assertNull(ExamService.normalizeOption("1"));
         assertNull(ExamService.normalizeOption(null));
+    }
+
+    private String correctText(Question question) {
+        return switch (question.getCorrectOption()) {
+            case "A" -> question.getOptionA();
+            case "B" -> question.getOptionB();
+            case "C" -> question.getOptionC();
+            default -> question.getOptionD();
+        };
     }
 
     private Question question(int id, String correctOption) {
