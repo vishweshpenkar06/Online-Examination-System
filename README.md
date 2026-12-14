@@ -109,7 +109,7 @@ podman exec -i exam-mysql mysql -uroot -p'change-me-root' online_exam < db/schem
 podman exec -i exam-mysql mysql -uroot -p'change-me-root' online_exam < db/seed.sql
 ```
 
-The seed file contains the Class 1–12 catalogue taxonomy (12 grades, 14 subjects), sample published papers across Foundation/Middle/Secondary/Senior Secondary stages, and the legacy Class 12 Java/OOP paper. It does not contain any user accounts.
+The seed file contains the Class 1–12 catalogue taxonomy (12 grades, 14 subjects), sample published papers across Foundation/Middle/Secondary/Senior Secondary stages, and the legacy Class 12 Java/OOP paper. It does not contain any user accounts. The demo exam pack at the end of `db/seed.sql` adds 29 published demo papers (5 questions each, 145 questions) so every class has at least three papers across subjects; the pack is idempotent (`NOT EXISTS`/`INSERT IGNORE`), so `db/seed.sql` can be re-run on an existing database to pick it up.
 
 For an existing database created before the catalogue upgrade, run the one-time migrations **in order, once each**, then reload seed content:
 

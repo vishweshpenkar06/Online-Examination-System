@@ -12,7 +12,7 @@ Dec 14, 2026 · @Vishwesh
 - **Data:** 11 tables in `db/schema.sql` — `grades`, `subjects`, `grade_subjects`, `topics`, `users`, `questions`, `exams`, `exam_questions`, `exam_sessions`, `results`, `result_answers`. Fresh installs use `db/schema.sql` + `db/seed.sql`; older databases use the one-time scripts in `db/migrate-*.sql` (in order, once each, after a backup).
 - **Platform:** HikariCP pooling, paginated admin lists, transactional exam/attempt writes, login throttling + CSRF rotation on login, signed-in password change; still no email-based forgot-password delivery.
 - **Ops:** `GET /health`, GitHub Actions CI with ephemeral MySQL, JaCoCo reporting, hardened `scripts/deploy.sh` (WAR backup, health check, rollback).
-- **Seed content:** 12 grades, 14 subjects, 30 questions, 14 published exams (including the legacy Class 12 Java/OOP paper).
+- **Seed content:** 12 grades, 14 subjects, 175 questions, 43 published exams (including the legacy Class 12 Java/OOP paper and a 29-paper demo pack giving every class at least three papers).
 
 ## 1. PRD: Product Requirements
 

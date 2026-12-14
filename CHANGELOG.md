@@ -4,7 +4,8 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
-- Nothing yet.
+- Animated UI layer (scroll reveals, 3D tilt cards, animated counters, button ripples), a playable hero demo quiz, confetti celebrations on passing results, and vibrant self-hosted SVG illustrations (hero scene, auth scene, trophy, six subject tiles).
+- Demo exam pack in `db/seed.sql`: 29 new published papers with 145 questions so every class (1–12) has at least three demo exams across subjects (43 published exams, 175 questions total). Idempotent — safe to re-run on an existing database.
 
 ## 2026-12-14 — Grade/subject catalogue, exam integrity, and polish
 
