@@ -118,6 +118,8 @@
                     var r = el.getBoundingClientRect();
                     var px = (e.clientX - r.left) / r.width - 0.5;
                     var py = (e.clientY - r.top) / r.height - 0.5;
+                    el.style.setProperty("--mx", ((px + 0.5) * 100) + "%");
+                    el.style.setProperty("--my", ((py + 0.5) * 100) + "%");
                     el.style.transform = "perspective(850px) rotateX(" + (-py * 8) + "deg) rotateY(" + (px * 10) + "deg) translateY(-4px) scale(1.015)";
                     raf = null;
                 });
@@ -224,6 +226,11 @@
                     btn.classList.add("is-correct");
                     var r = btn.getBoundingClientRect();
                     confetti(r.left + r.width / 2, r.top + r.height / 2, 26);
+                    if (resultRing) {
+                        resultRing.classList.remove("ring-pop");
+                        void resultRing.offsetWidth;
+                        resultRing.classList.add("ring-pop");
+                    }
                 } else {
                     btn.classList.add("is-wrong");
                     optionBtns[item.correct].classList.add("is-correct");
@@ -349,5 +356,76 @@
                 timerChip.classList.add("is-urgent");
             }
         }, 1000);
+    }
+
+    /* ---------------- page-wipe navigation ---------------- */
+    var wipe = document.createElement("div");
+    wipe.className = "page-wipe";
+    wipe.setAttribute("aria-hidden", "true");
+    document.body.appendChild(wipe);
+    document.addEventListener("click", function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+        var a = e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a || a.target === "_blank") { return; }
+        var href = a.getAttribute("href");
+        if (!href || href.charAt(0) === "#") { return; }
+        var url;
+        try { url = new URL(a.href, window.location.href); } catch (err) { return; }
+        if (url.origin !== window.location.origin) { return; }
+        if (url.pathname === window.location.pathname && url.hash) { return; }
+        e.preventDefault();
+        document.documentElement.classList.add("is-navigating");
+        window.setTimeout(function () { window.location.href = a.href; }, 260);
+    });
+    window.addEventListener("pageshow", function () {
+        document.documentElement.classList.remove("is-navigating");
+    });
+
+    /* ---------------- result topic bars ---------------- */
+    var topicBars = document.querySelectorAll(".topic-bar[data-pct]");
+    if (topicBars.length && "IntersectionObserver" in window) {
+        var tio = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    var bar = entry.target;
+                    bar.style.setProperty("--pct", bar.getAttribute("data-pct") + "%");
+                    bar.classList.add("is-filled");
+                    tio.unobserve(bar);
+                }
+            });
+        }, { threshold: 0.4 });
+        topicBars.forEach(function (bar) { tio.observe(bar); });
+    } else {
+        topicBars.forEach(function (bar) {
+            bar.style.setProperty("--pct", bar.getAttribute("data-pct") + "%");
+            bar.classList.add("is-filled");
+        });
+    }
+
+    /* ---------------- exam keyboard shortcuts ---------------- */
+    if (document.querySelector("[data-exam-form]")) {
+        document.addEventListener("keydown", function (e) {
+            var t = e.target;
+            if (t && t.matches && t.matches('input[type="text"], input[type="email"], input[type="password"], textarea, select')) {
+                return;
+            }
+            var step = document.querySelector(".exam-step.is-active") ||
+                       document.querySelector("[data-question-step]:not([hidden])");
+            if (!step) { return; }
+            if (e.key >= "1" && e.key <= "4") {
+                var radios = step.querySelectorAll('input[type="radio"]');
+                var radio = radios[Number(e.key) - 1];
+                if (radio) { radio.click(); }
+            } else if (e.key === "ArrowRight") {
+                var next = document.querySelector("[data-exam-next]");
+                if (next && !next.hidden && !next.disabled) { next.click(); }
+            } else if (e.key === "ArrowLeft") {
+                var prev = document.querySelector("[data-exam-prev]");
+                if (prev && !prev.disabled) { prev.click(); }
+            } else if (e.key === "f" || e.key === "F") {
+                var flag = step.querySelector("[data-exam-flag]");
+                if (flag) { flag.click(); }
+            }
+        });
     }
 })();

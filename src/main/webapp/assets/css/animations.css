@@ -403,6 +403,100 @@ body::after { display: none; }
   body::before, body::after, .home-hero::before, .home-hero::after { display: none !important; }
 }
 
+/* ============================================================
+   Polish round 3: spotlight cards, shine buttons, header
+   shrink, subject marquee, subject ribbons, topic bars, wipe.
+   ============================================================ */
+
+/* cursor spotlight inside tilt cards (JS sets --mx/--my) */
+[data-tilt] { --mx: 50%; --my: 50%; }
+.stat-card, .expect-item, .subject-tile, .exam-catalogue-card { position: relative; overflow: hidden; }
+[data-tilt]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(240px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--color-cobalt) 15%, transparent), transparent 70%);
+}
+[data-tilt]:hover::after { opacity: 1; }
+
+/* shine sweep on primary buttons */
+.btn-primary::after {
+  content: ""; position: absolute; top: 0; left: -80%; width: 55%; height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .38), transparent);
+  transform: skewX(-20deg); transition: left .6s ease; pointer-events: none;
+}
+.btn-primary:hover::after { left: 125%; }
+
+/* header gently shrinks once scrolled */
+.header-inner { transition: min-height .3s ease; }
+.site-header.is-scrolled .header-inner { min-height: 3.85rem; }
+
+/* subject marquee on home */
+.subject-marquee {
+  margin: 3.25rem auto 0; overflow: hidden; padding: .35rem 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.marquee-track { display: flex; width: max-content; animation: marqueeScroll 30s linear infinite; }
+.subject-marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-group { display: flex; align-items: center; gap: 2.75rem; padding-right: 2.75rem; }
+.marquee-item {
+  font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; white-space: nowrap;
+  color: var(--color-ink-soft); transition: color .3s ease;
+}
+.marquee-item:hover { color: var(--color-cobalt); }
+.marquee-star { color: var(--color-cobalt); font-size: .95rem; }
+@keyframes marqueeScroll { to { transform: translateX(-50%); } }
+
+/* subject-colour ribbons on student exam cards */
+.exam-catalogue-card { border-top: 5px solid var(--color-cobalt); }
+.subject-card--mathematics { border-top-color: #2563eb; }
+.subject-card--english { border-top-color: #e11d48; }
+.subject-card--environmental-studies { border-top-color: #16a34a; }
+.subject-card--science { border-top-color: #0d9488; }
+.subject-card--social-science { border-top-color: #d97706; }
+.subject-card--hindi { border-top-color: #dc2626; }
+.subject-card--sanskrit { border-top-color: #ea580c; }
+.subject-card--computer-science { border-top-color: #7c3aed; }
+.subject-card--physics { border-top-color: #0284c7; }
+.subject-card--chemistry { border-top-color: #059669; }
+.subject-card--biology { border-top-color: #65a30d; }
+.subject-card--accountancy { border-top-color: #b45309; }
+.subject-card--business-studies { border-top-color: #475569; }
+.subject-card--economics { border-top-color: #ca8a04; }
+
+/* animated topic bars on the result page (JS fills the width) */
+.topic-bar {
+  display: block; flex-basis: 100%; height: 8px; margin-top: .5rem;
+  border-radius: 99px; background: var(--color-surface-2); overflow: hidden;
+}
+.topic-bar > span {
+  display: block; height: 100%; width: 0; border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-cobalt), #e8930c);
+  transition: width 1.1s var(--anim-ease);
+}
+.topic-bar.is-filled > span { width: var(--pct, 0%); }
+
+/* admin tables: lively row hover */
+.data-table tbody tr { transition: background-color .2s ease; }
+.data-table tbody tr:hover { background: color-mix(in srgb, var(--color-cobalt) 7%, transparent); }
+
+/* demo-quiz score ring pop on a correct answer */
+@keyframes ringPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.16) rotate(3deg); }
+  100% { transform: scale(1); }
+}
+.preview-result .score-ring.ring-pop { animation: ringPop .45s var(--anim-spring); }
+
+/* page-wipe transition between pages */
+.page-wipe {
+  position: fixed; inset: 0; z-index: 10001; pointer-events: none;
+  background: linear-gradient(120deg, var(--color-cobalt), var(--color-teal) 55%, #e8930c);
+  transform: translateY(103%); transition: transform .28s var(--anim-ease);
+}
+html.is-navigating .page-wipe { transform: translateY(0); }
+
 /* ---------- reduced motion: everything off, content visible ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -83,6 +83,35 @@
              width="1200" height="760">
     </div>
 
+    <div class="subject-marquee page-width" aria-hidden="true">
+        <div class="marquee-track">
+            <div class="marquee-group">
+                <span class="marquee-item">Mathematics</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">English</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Science</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Social Science</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Computer Science</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Hindi</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Physics</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Chemistry</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Biology</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Economics</span><span class="marquee-star">✦</span>
+            </div>
+            <div class="marquee-group">
+                <span class="marquee-item">Mathematics</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">English</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Science</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Social Science</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Computer Science</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Hindi</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Physics</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Chemistry</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Biology</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Economics</span><span class="marquee-star">✦</span>
+            </div>
+        </div>
+    </div>
+
     <section class="home-section page-width" aria-labelledby="expect-title">
         <div class="section-intro" data-reveal>
             <p class="eyebrow">What to expect</p>

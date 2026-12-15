@@ -47,6 +47,7 @@
                     <li class="${topic.percent >= 50 ? 'is-done' : 'is-todo'}">
                         <svg class="icon" aria-hidden="true"><use href="${topic.percent >= 50 ? '#i-check-circle' : '#i-info'}"/></svg>
                         <span><c:out value="${topic.name}"/> — ${topic.correct}/${topic.total} (${topic.percent}%)</span>
+                        <span class="topic-bar" data-pct="${topic.percent}" aria-hidden="true"><span></span></span>
                     </li>
                 </c:forEach>
             </ul>
