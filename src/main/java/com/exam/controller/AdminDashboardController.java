@@ -2,6 +2,7 @@ package com.exam.controller;
 
 import com.exam.service.AuthService;
 import com.exam.service.ExamAdminService;
+import com.exam.service.ExamService;
 import com.exam.service.QuestionService;
 import com.exam.service.TaxonomyService;
 import jakarta.servlet.ServletException;
@@ -18,6 +19,7 @@ public class AdminDashboardController extends HttpServlet {
     private final AuthService authService = new AuthService();
     private final QuestionService questionService = new QuestionService();
     private final ExamAdminService examAdminService = new ExamAdminService();
+    private final ExamService examService = new ExamService();
     private final TaxonomyService taxonomyService = new TaxonomyService();
 
     @Override
@@ -28,6 +30,7 @@ public class AdminDashboardController extends HttpServlet {
         request.setAttribute("examCount", examAdminService.count());
         request.setAttribute("subjectCount", taxonomyService.subjects(false).size());
         request.setAttribute("questions", questionService.findAll());
+        request.setAttribute("recentResults", examService.findRecentResults(8));
         request.getRequestDispatcher("/WEB-INF/views/admin/dashboard.jsp").forward(request, response);
     }
 }

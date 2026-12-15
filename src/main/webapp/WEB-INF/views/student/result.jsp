@@ -191,6 +191,14 @@
     </c:choose>
         </c:otherwise>
     </c:choose>
+<c:if test="${result.passed}">
+<section class="certificate" aria-hidden="true">
+    <p class="cert-eyebrow">ExamPortal Certificate of Achievement</p>
+    <h2 class="cert-title">Well done, <c:out value="${result.studentName}"/>!</h2>
+    <p class="cert-body">for completing <strong><c:out value="${not empty exam.title ? exam.title : result.examTitle}"/></strong> with a score of <strong>${result.percentage}%</strong></p>
+    <p class="cert-meta"><c:out value="${not empty exam.gradeLabel ? exam.gradeLabel : result.gradeLabel}"/> · <c:out value="${not empty exam.subjectName ? exam.subjectName : result.subjectName}"/> · <fmt:formatDate value="${result.submittedAt}" pattern="dd MMM yyyy"/></p>
+</section>
+</c:if>
 </div>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

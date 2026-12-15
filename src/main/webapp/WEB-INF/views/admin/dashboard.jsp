@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <c:set var="pageTitle" value="Admin dashboard" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
@@ -100,5 +101,42 @@
         <p class="panel-footnote">Changes to the question bank apply to the next exam immediately.</p>
     </aside>
 </div>
+
+<section class="panel admin-latest" aria-labelledby="latest-results-title" data-reveal>
+    <div class="panel-head">
+        <div>
+            <p class="eyebrow">Results</p>
+            <h2 class="panel-title" id="latest-results-title">Latest submissions</h2>
+        </div>
+        <a class="text-link text-link--small" href="${ctx}/admin/results">View all results <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    </div>
+    <c:choose>
+        <c:when test="${empty recentResults}">
+            <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-target"/></svg></span>
+                <h3>No results yet</h3>
+                <p>Student submissions will appear here as soon as exams are taken.</p>
+            </div>
+        </c:when>
+        <c:otherwise>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Student</th><th>Exam</th><th>Score</th><th>Percent</th><th>Submitted</th></tr></thead>
+                    <tbody>
+                    <c:forEach items="${recentResults}" var="item">
+                        <tr>
+                            <td><c:out value="${item.studentName}"/></td>
+                            <td><c:out value="${item.examTitle}"/></td>
+                            <td><fmt:formatNumber value="${item.score}" maxFractionDigits="2"/> / <fmt:formatNumber value="${item.maxMarks}" maxFractionDigits="2"/></td>
+                            <td><strong>${item.percentage}%</strong></td>
+                            <td><fmt:formatDate value="${item.submittedAt}" pattern="dd MMM yyyy, HH:mm"/></td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </div>
+        </c:otherwise>
+    </c:choose>
+</section>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

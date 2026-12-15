@@ -7,8 +7,10 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.jsp.jstl.core.Config;
 
 import java.io.IOException;
+import java.util.Locale;
 
 public class SecurityHeadersFilter implements Filter {
 
@@ -21,6 +23,9 @@ public class SecurityHeadersFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
+
+        // Deterministic JSTL fmt locale (dates/numbers) even for header-less clients.
+        Config.set(httpRequest, Config.FMT_LOCALE, Locale.ENGLISH);
 
         httpResponse.setHeader("Content-Security-Policy", CSP);
         httpResponse.setHeader("X-Content-Type-Options", "nosniff");
@@ -35,7 +40,7 @@ public class SecurityHeadersFilter implements Filter {
         String path = httpRequest.getRequestURI().substring(httpRequest.getContextPath().length());
         boolean asset = path.startsWith("/assets/") || path.startsWith("/webjars/")
                 || path.equals("/favicon.ico");
-        httpResponse.setHeader("Cache-Control", asset ? "public, max-age=0, must-revalidate" : "no-store");
+        httpResponse.setHeader("Cache-Control", asset ? "public, max-age=3600, must-revalidate" : "no-store");
 
         chain.doFilter(request, response);
     }

@@ -143,6 +143,7 @@ CREATE TABLE results (
   FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE,
   INDEX idx_results_student (student_id, submitted_at),
   INDEX idx_results_exam (exam_id, submitted_at),
+  INDEX idx_results_exam_score (exam_id, score DESC),
   INDEX idx_results_student_exam (student_id, exam_id, submitted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

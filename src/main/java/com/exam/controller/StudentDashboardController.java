@@ -72,6 +72,7 @@ public class StudentDashboardController extends HttpServlet {
             request.setAttribute("inProgressByExam", inProgressByExam);
             request.setAttribute("exams", exams);
             request.setAttribute("subjects", taxonomyService.subjectsForGrade(grade.getId()));
+            request.setAttribute("leaderboard", examService.findGradeLeaderboard(grade.getId(), 5));
         }
 
         request.setAttribute("results", results);

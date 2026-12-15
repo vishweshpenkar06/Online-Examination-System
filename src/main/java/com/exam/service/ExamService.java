@@ -217,6 +217,22 @@ public class ExamService {
         }
     }
 
+    public List<Result> findRecentResults(int limit) {
+        try {
+            return resultDAO.findRecent(limit);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load recent results", e);
+        }
+    }
+
+    public List<Result> findGradeLeaderboard(int gradeId, int limit) {
+        try {
+            return resultDAO.findLeaderboardByGrade(gradeId, limit);
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load leaderboard", e);
+        }
+    }
+
     public List<Result> findResultsPaged(Integer gradeId, Integer subjectId, Integer examId, int page, int size) {
         try {
             return resultDAO.findAllPaged(gradeId, subjectId, examId, Math.max(0, (page - 1) * size), size);

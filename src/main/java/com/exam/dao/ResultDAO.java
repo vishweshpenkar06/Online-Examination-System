@@ -154,6 +154,39 @@ public class ResultDAO {
         return results;
     }
 
+    public List<Result> findRecent(int limit) throws SQLException {
+        String sql = RESULT_COLUMNS + "ORDER BY r.submitted_at DESC, r.id DESC LIMIT ?";
+        List<Result> results = new ArrayList<>();
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, limit);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    results.add(mapResult(resultSet));
+                }
+            }
+        }
+        return results;
+    }
+
+    public List<Result> findLeaderboardByGrade(int gradeId, int limit) throws SQLException {
+        String sql = RESULT_COLUMNS
+                + "WHERE e.grade_id = ? AND r.max_marks > 0 "
+                + "ORDER BY (r.score / r.max_marks) DESC, r.submitted_at DESC LIMIT ?";
+        List<Result> results = new ArrayList<>();
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, gradeId);
+            statement.setInt(2, limit);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    results.add(mapResult(resultSet));
+                }
+            }
+        }
+        return results;
+    }
+
     public List<ResultAnswer> findAnswers(int resultId) throws SQLException {
         String sql = "SELECT id, result_id, question_id, question_no, question_text, option_a, option_b, option_c, "
                 + "option_d, correct_option, selected_option, subject_name, topic_name, explanation, question_marks, marks_awarded "

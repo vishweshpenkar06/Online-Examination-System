@@ -497,6 +497,53 @@ body::after { display: none; }
 }
 html.is-navigating .page-wipe { transform: translateY(0); }
 
+/* ============================================================
+   Batch 1: leaderboard, admin latest results, certificate,
+   empty-state art.
+   ============================================================ */
+.leaderboard-panel, .admin-latest { margin-top: 1.75rem; }
+.leaderboard-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.leaderboard-list li {
+  display: flex; align-items: center; gap: .8rem;
+  padding: .65rem .8rem; border-radius: 14px; background: var(--color-surface-2);
+  transition: transform .25s var(--anim-ease), background-color .25s ease;
+}
+.leaderboard-list li:hover { transform: translateX(4px); background: var(--color-cobalt-soft); }
+.lb-rank {
+  width: 2rem; height: 2rem; flex: none; display: grid; place-items: center;
+  border-radius: 50%; font-weight: 700; font-size: .9rem;
+  background: var(--color-surface); color: var(--color-ink-soft);
+}
+.leaderboard-list li:nth-child(1) .lb-rank { background: #e7c36a; color: #431407; }
+.leaderboard-list li:nth-child(2) .lb-rank { background: #cbd5e1; color: #334155; }
+.leaderboard-list li:nth-child(3) .lb-rank { background: #d97706; color: #fff; }
+.lb-copy { min-width: 0; }
+.lb-copy strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-copy span { color: var(--color-muted); font-size: .82rem; }
+.lb-score { margin-left: auto; font-weight: 700; font-size: 1.05rem; color: var(--color-cobalt); }
+
+.empty-art {
+  width: min(340px, 85%); display: block; margin: 0 auto 1rem; border-radius: 18px;
+  animation: floaty 6s ease-in-out infinite alternate;
+}
+
+/* print-only certificate on passed results */
+.certificate { display: none; }
+@media print {
+  .site-header, .site-footer, .scroll-progress, .to-top,
+  .result-head-actions, .result-toolbar { display: none !important; }
+  .result-page > *:not(.certificate) { display: none !important; }
+  .certificate {
+    display: block !important; text-align: center;
+    border: 3px double #166534; border-radius: 18px;
+    padding: 3rem 2.5rem; margin-top: 2rem; color: #111111;
+  }
+  .cert-eyebrow { letter-spacing: .18em; text-transform: uppercase; color: #166534; font-size: .8rem; font-weight: 700; }
+  .cert-title { font-family: var(--font-display); font-size: 2.1rem; margin: .6rem 0; }
+  .cert-body { font-size: 1.05rem; }
+  .cert-meta { color: #555555; margin-top: 1.2rem; }
+}
+
 /* ---------- reduced motion: everything off, content visible ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

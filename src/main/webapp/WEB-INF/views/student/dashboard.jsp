@@ -72,6 +72,7 @@
             </c:when>
             <c:when test="${empty exams}">
                 <div class="panel"><div class="empty-state">
+                    <img class="empty-art" src="${ctx}/assets/img/hero-students.svg" alt="" width="1200" height="760" loading="lazy">
                     <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span>
                     <h2>No published exams yet</h2>
                     <p>Your administrator has not published an exam for ${studentGradeLabel} yet. Check back soon.</p>
@@ -108,6 +109,36 @@
             </c:otherwise>
         </c:choose>
     </section>
+
+    <c:if test="${not empty studentGrade}">
+    <section class="panel leaderboard-panel" aria-labelledby="leaderboard-title" data-reveal>
+        <div class="panel-head">
+            <div>
+                <p class="eyebrow">Class leaderboard</p>
+                <h2 class="panel-title" id="leaderboard-title">Top scores in <c:out value="${studentGradeLabel}"/></h2>
+            </div>
+        </div>
+        <c:choose>
+            <c:when test="${empty leaderboard}">
+                <p class="panel-footnote">No scores in your class yet — be the first name on this board.</p>
+            </c:when>
+            <c:otherwise>
+                <ol class="leaderboard-list">
+                    <c:forEach items="${leaderboard}" var="item" varStatus="lb">
+                        <li>
+                            <span class="lb-rank">${lb.count}</span>
+                            <span class="lb-copy">
+                                <strong><c:out value="${item.studentName}"/></strong>
+                                <span><c:out value="${item.examTitle}"/></span>
+                            </span>
+                            <span class="lb-score">${item.percentage}%</span>
+                        </li>
+                    </c:forEach>
+                </ol>
+            </c:otherwise>
+        </c:choose>
+    </section>
+    </c:if>
 </div>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

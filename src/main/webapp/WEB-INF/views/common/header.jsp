@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="${ctx}/webjars/bootstrap/5.3.8/css/bootstrap.min.css">
     <link rel="stylesheet" href="${ctx}/assets/css/base.css?v=6">
     <link rel="stylesheet" href="${ctx}/assets/css/pages.css?v=6">
-    <link rel="stylesheet" href="${ctx}/assets/css/animations.css?v=1">
+    <link rel="stylesheet" href="${ctx}/assets/css/animations.css?v=2">
 </head>
 <body class="${adminArea ? 'is-admin' : ''} ${authPage ? 'is-auth' : ''}">
 <jsp:include page="/WEB-INF/views/common/icons.jsp"/>
